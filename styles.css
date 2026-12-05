@@ -22,6 +22,14 @@ a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 .shell { width: var(--shell); margin-inline: auto; }
+.eyebrow { display: flex; align-items: center; gap: 9px; color: var(--pink); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 22px; }
+.eyebrow-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 5px var(--pink-soft); }
+h1, h2, h3, p { margin-top: 0; }
+h1, h2 { font-weight: 500; letter-spacing: -.055em; }
+h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, serif; font-weight: 500; font-style: italic; letter-spacing: -.07em; }
+.quiet-link { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 13px; font-weight: 700; transition: color .2s ease, gap .2s ease; }
+.quiet-link:hover { color: var(--pink); gap: 14px; }
+.underlined { border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
 .skip-link { position: fixed; left: 16px; top: -50px; z-index: 100; background: var(--pink); color: #fff; padding: 10px 14px; border-radius: 8px; }
 .skip-link:focus { top: 16px; }
 :where(a, button, input, select, summary):focus-visible { outline: 3px solid rgba(210,10,108,.45); outline-offset: 4px; }
@@ -71,6 +79,20 @@ button { cursor: pointer; }
 .hero-footer-line span:last-child { color: var(--pink); }
 .hero-proof, .hero-visual, .hero-grid { display: none; }
 .trust-strip { display: none; }
+.editorial-statement { position: relative; min-height: 560px; overflow: hidden; background: #1d1720; color: #fff; }
+.editorial-statement > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 48%; transform: scale(1.03); }
+.editorial-statement-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(24,13,20,.9) 0%, rgba(24,13,20,.67) 46%, rgba(24,13,20,.2) 100%), linear-gradient(0deg, rgba(24,13,20,.72), rgba(24,13,20,.08) 70%); }
+.editorial-statement-content { position: relative; z-index: 1; min-height: 560px; display: flex; flex-direction: column; justify-content: flex-end; padding: 74px 0 42px; }
+.editorial-statement-content .eyebrow { color: #ffd2e6; }
+.editorial-statement-content .eyebrow-dot { box-shadow: 0 0 0 5px rgba(255,210,230,.16); }
+.editorial-statement-content h2 { max-width: 760px; margin: 0 0 30px; font-size: clamp(52px, 7vw, 104px); line-height: .88; letter-spacing: -.075em; }
+.editorial-statement-content h2 em { color: #ffb2d5; }
+.editorial-statement-bottom { display: flex; align-items: end; justify-content: space-between; gap: 40px; max-width: 800px; }
+.editorial-statement-bottom p { max-width: 330px; margin: 0; color: rgba(255,255,255,.76); font-size: 15px; line-height: 1.65; }
+.editorial-statement .button { background: #fff; color: var(--pink-deep); box-shadow: 0 16px 32px rgba(20,0,10,.22); }
+.editorial-statement .button:hover { background: #fff0f7; }
+.editorial-statement-meta { display: flex; justify-content: space-between; gap: 20px; margin-top: 52px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.28); color: rgba(255,255,255,.72); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.editorial-statement-meta span:last-child { color: #ffb2d5; }
 .marquee-band { overflow: hidden; padding: 18px 0; background: var(--pink); color: #fff; }
 .marquee-track { display: flex; width: max-content; align-items: center; gap: 28px; white-space: nowrap; animation: marquee 28s linear infinite; }
 .marquee-track span { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
@@ -302,6 +324,11 @@ button { cursor: pointer; }
   .hero-signature { align-items: flex-start; flex-direction: column; gap: 5px; margin-top: 38px; }
   .hero-signature span:last-child { margin-left: 0; }
   .hero-footer-line { align-items: flex-start; flex-direction: column; gap: 6px; padding: 14px 0; line-height: 1.35; }
+  .editorial-statement, .editorial-statement-content { min-height: 510px; }
+  .editorial-statement-content { padding: 60px 0 28px; }
+  .editorial-statement-content h2 { font-size: clamp(52px, 15vw, 82px); margin-bottom: 24px; }
+  .editorial-statement-bottom { align-items: flex-start; flex-direction: column; gap: 24px; }
+  .editorial-statement-meta { align-items: flex-start; flex-direction: column; gap: 7px; margin-top: 36px; line-height: 1.35; }
   .hero-grid { min-height: auto; gap: 42px; }
   h1 { font-size: clamp(48px, 14vw, 70px); }
   .hero-lede { font-size: 16px; }
