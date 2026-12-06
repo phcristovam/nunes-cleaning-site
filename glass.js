@@ -8,7 +8,6 @@
   let serviceLenses = [];
   let heroLens = null;
   let headerLens = null;
-  let footerLens = null;
   let navLens = null;
   let loading = false;
   let safetyTimer = null;
@@ -23,21 +22,18 @@
     clearTimeout(safetyTimer);
     heroLens?.destroy?.();
     headerLens?.destroy?.();
-    footerLens?.destroy?.();
     navLens?.destroy?.();
     removeServiceLenses();
     heroLens = null;
     headerLens = null;
-    footerLens = null;
     navLens = null;
     hero?.classList.remove('has-liquid-glass');
     header?.classList.remove('has-liquid-glass');
-    document.querySelector('.hero-footer-line')?.classList.remove('has-liquid-glass');
     document.documentElement.removeAttribute('data-glass-engine');
   };
 
   const addLenses = () => {
-    if (!desktopMotion.matches || (heroLens && headerLens && footerLens && (!servicesInView || serviceLenses.length))) return;
+    if (!desktopMotion.matches || (heroLens && headerLens && navLens && (!servicesInView || serviceLenses.length))) return;
     if (typeof window.liquidGL !== 'function') {
       if (loading) return;
       loading = true;
@@ -96,41 +92,20 @@
       }
     }
 
-    if (!footerLens) {
-      try {
-        footerLens = window.liquidGL({
-          target: '[data-liquid-hero-footer]',
-          content: false,
-          snapshot: '.hero-image-band',
-          engine: 'auto',
-          resolution: 0.65,
-          refraction: 0.01,
-          bevelDepth: 0.045,
-          bevelWidth: 0.11,
-          frost: 1.8,
-          tint: 'rgba(255, 255, 255, 0.16)',
-          shadow: false,
-          specular: false,
-          reveal: 'fade',
-          on: { init() { document.querySelector('.hero-footer-line')?.classList.add('has-liquid-glass'); } }
-        });
-      } catch (error) {
-        console.warn('Hero footer liquid glass unavailable; retaining CSS glass.', error);
-        footerLens = null;
-      }
-    }
-
     if (!navLens) {
       const nav = document.querySelector('.desktop-nav');
       const lensElement = document.querySelector('[data-liquid-nav-lens]');
       if (nav && lensElement) {
         const moveLens = (link, animate = true) => {
           if (!link) return;
-          const left = link.offsetLeft;
-          const width = link.offsetWidth;
+          const left = link.offsetLeft - 12;
+          const width = link.offsetWidth + 24;
           const fromLeft = Number.parseFloat(lensElement.style.left) || left;
           const fromWidth = Number.parseFloat(lensElement.style.width) || width;
           lensElement._navMove?.cancel();
+          nav.style.setProperty('--nav-lens-left', `${left}px`);
+          nav.style.setProperty('--nav-lens-width', `${width}px`);
+          nav.classList.add('has-nav-indicator');
           lensElement.style.left = `${left}px`;
           lensElement.style.width = `${width}px`;
           lensElement.style.opacity = '1';
@@ -213,11 +188,6 @@
       if (!document.documentElement.hasAttribute('data-glass-engine')) {
         heroLens?.destroy?.();
         heroLens = null;
-      }
-      const footer = document.querySelector('.hero-footer-line');
-      if (footerLens && !footer?.classList.contains('has-liquid-glass')) {
-        footerLens?.destroy?.();
-        footerLens = null;
       }
       if (serviceLenses.length && !serviceGrid?.classList.contains('has-liquid-glass')) {
         removeServiceLenses();
