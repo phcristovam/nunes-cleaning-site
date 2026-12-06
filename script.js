@@ -43,7 +43,7 @@ function updateCarousel() {
   const item = results[current];
   counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(results.length).padStart(2, '0')}`;
   caption.textContent = item.title;
-  subcaption.textContent = item.location;
+  subcaption.textContent = 'Selected before & after · Scope varies';
   dots.querySelectorAll('button').forEach((dot, index) => dot.classList.toggle('active', index === current));
 }
 
@@ -135,6 +135,5 @@ const form = document.querySelector('[data-quote-form]');
 const status = document.querySelector('[data-form-status]');
 form?.addEventListener('submit', (event) => {
   event.preventDefault();
-  status.textContent = 'Thanks — your request is prepared in this preview. Connect an email endpoint before launch to receive it.';
-  form.reset();
+  status.textContent = 'Preview only — this request was not sent. Please do not rely on this form until an email service is connected.';
 });

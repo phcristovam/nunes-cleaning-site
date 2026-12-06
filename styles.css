@@ -146,6 +146,19 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 .service-featured a { border-color: rgba(255,255,255,.35); color: #fff; }
 .service-line { display: none; }
 
+.scope-section { background: #fff; }
+.scope-layout { display: grid; grid-template-columns: .9fr 1.1fr; align-items: start; gap: clamp(44px, 7vw, 110px); }
+.scope-intro h2 { margin: 0 0 22px; font-size: clamp(40px, 4.5vw, 64px); line-height: .98; }
+.scope-intro > p:not(.eyebrow) { max-width: 450px; color: var(--ink-soft); font-size: 15px; line-height: 1.7; }
+.scope-rooms { border-top: 1px solid var(--line); }
+.scope-room { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.scope-room > span { color: var(--pink); font-size: 11px; font-weight: 700; }
+.scope-room h3 { margin: 0 0 5px; font-size: 20px; letter-spacing: -.035em; }
+.scope-room p { margin: 0; color: var(--ink-soft); font-size: 14px; }
+.scope-note { max-width: 490px; margin: 18px 0 0; color: var(--ink-soft); font-size: 12px; line-height: 1.6; }
+.results-context { max-width: 580px; margin: -8px 0 24px; color: var(--ink-soft); font-size: 14px; }
+.form-preview-note { margin: 0; color: #ffd2e6; font-size: 12px; line-height: 1.5; }
+
 .painting-section { position: relative; overflow: hidden; padding: 84px 0; color: #fff; background: linear-gradient(120deg, #8e0047 0%, #c60063 42%, #ef6da7 100%); }
 .painting-section::before { content: ''; position: absolute; width: 640px; height: 640px; right: -220px; top: -310px; border: 1px solid rgba(255,255,255,.24); border-radius: 50%; box-shadow: 0 0 0 36px rgba(255,255,255,.04), 0 0 0 72px rgba(255,255,255,.035); transform: rotate(-22deg); }
 .painting-grid { position: relative; z-index: 1; display: grid; grid-template-columns: .92fr 1.08fr; gap: 70px; align-items: center; }
@@ -299,7 +312,7 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
   .hero-visual { min-height: 460px; }
   .hero-photo-frame { height: 460px; width: min(100%, 540px); margin-right: auto; }
   .hero-orbit { left: -40px; right: auto; }
-  .intro-grid, .process-grid, .quote-card, .about-detail { grid-template-columns: 1fr; gap: 45px; }
+  .intro-grid, .process-grid, .quote-card, .about-detail, .scope-layout { grid-template-columns: 1fr; gap: 45px; }
   .painting-grid { grid-template-columns: 1fr; gap: 42px; }
   .painting-visual { max-width: 620px; min-height: 390px; }
   .process-grid { gap: 60px; }
@@ -346,6 +359,8 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
   .section-top { align-items: flex-start; flex-direction: column; gap: 18px; margin-bottom: 24px; }
   .section-heading h2, .section-top h2, .process-intro h2, .quote-card h2 { font-size: 43px; }
   .intro-grid { gap: 32px; }
+  .scope-layout { gap: 30px; }
+  .scope-intro h2 { font-size: 43px; }
   .values-grid, .service-grid { grid-template-columns: 1fr; margin-top: 36px; }
   .value-card, .service-card { min-height: 248px; }
   .painting-section { padding: 60px 0; }
