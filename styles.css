@@ -270,6 +270,8 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 .light-button { justify-self: start; margin-top: 2px; background: #fff; color: var(--ink); box-shadow: none; }
 .light-button:hover { background: #ffe8f2; color: var(--pink-deep); }
 .form-status { min-height: 20px; margin: 0; color: #ffb5d4; font-size: 12px; }
+.form-honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
+.turnstile-slot:not([hidden]) { min-height: 65px; }
 
 .site-footer { padding: 54px 0 20px; background: #fff; }
 .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr .6fr; gap: 40px; align-items: start; padding-bottom: 56px; }

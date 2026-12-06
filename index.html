@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=35" />
+  <link rel="stylesheet" href="styles.css?v=36" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -165,12 +165,25 @@
     </section>
 
     <section class="quote-section" id="quote">
-      <div class="shell quote-card reveal"><div class="quote-intro"><h2>Tell us what your space needs.</h2><p>Choose a service and share your city. A request is not a confirmed booking.</p></div><form class="quote-form" data-quote-form><div class="quote-form-row"><label><span>Name</span><input required type="text" name="name" autocomplete="name" placeholder="Your name" /></label><label><span>Email</span><input required type="email" name="email" autocomplete="email" placeholder="you@email.com" /></label></div><div class="quote-form-row"><label><span>Phone</span><input type="tel" name="phone" autocomplete="tel" placeholder="Your phone number" /></label><label><span>City</span><input type="text" name="city" autocomplete="address-level2" placeholder="Concord or nearby area" /></label></div><label><span>What can we help with?</span><select name="service"><option>Recurring cleaning</option><option>Office cleaning</option><option>Post-construction</option><option>Painting</option></select></label><p class="form-preview-note">Preview only. This form does not send requests yet.</p><button class="button light-button" type="submit">Preview request <span>↗</span></button><p class="form-status" data-form-status aria-live="polite"></p></form></div>
+      <div class="shell quote-card reveal">
+        <div class="quote-intro"><h2>Tell us what your space needs.</h2><p>Choose a service and share your city. A request is not a confirmed booking.</p></div>
+        <form class="quote-form" data-quote-form>
+          <div class="quote-form-row"><label><span>Name</span><input required type="text" name="name" autocomplete="name" maxlength="120" placeholder="Your name" /></label><label><span>Email</span><input required type="email" name="email" autocomplete="email" maxlength="254" placeholder="you@email.com" /></label></div>
+          <div class="quote-form-row"><label><span>Phone</span><input type="tel" name="phone" autocomplete="tel" maxlength="32" placeholder="Your phone number" /></label><label><span>City</span><input type="text" name="city" autocomplete="address-level2" maxlength="120" placeholder="Concord or nearby area" /></label></div>
+          <label><span>What can we help with?</span><select name="service" required><option value="Recurring cleaning">Recurring cleaning</option><option value="Office cleaning">Office cleaning</option><option value="Post-construction">Post-construction</option><option value="Painting">Painting</option></select></label>
+          <label class="form-honeypot" aria-hidden="true">Leave this field empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+          <div class="turnstile-slot" data-turnstile-widget hidden></div>
+          <p class="form-preview-note" data-form-preview-note>Preview only. This form does not send requests yet.</p>
+          <button class="button light-button" type="submit" data-quote-submit>Preview request <span>↗</span></button>
+          <p class="form-status" data-form-status aria-live="polite"></p>
+        </form>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer"><div class="shell footer-grid"><a class="brand footer-brand" href="#top" aria-label="Nunes Cleaning home"><img class="brand-logo" src="assets/logo-nunes-broom-sparkles.png" alt="Nunes Cleaning" /></a><div class="footer-copy"><p>Thoughtful cleaning for the places that matter.</p><small>Concord · New Hampshire</small></div><div class="footer-links"><a href="#quote">Request a quote</a><a href="#faq">Read FAQs</a><a href="#services">View services</a></div></div><div class="shell footer-bottom"><span>© 2026 Nunes Cleaning and Painting LLC</span><span>Built with care in New Hampshire</span></div></footer>
-  <script src="script.js?v=11"></script>
+  <script src="backend-config.js?v=1"></script>
+  <script src="script.js?v=12"></script>
   <script src="glass.js?v=15" defer></script>
 </body>
 </html>

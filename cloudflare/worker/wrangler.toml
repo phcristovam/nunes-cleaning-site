@@ -1,0 +1,15 @@
+name = "nunes-cleaning-leads"
+main = "src/index.mjs"
+compatibility_date = "2026-12-06"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nunes-cleaning-leads"
+# Replace this after creating the D1 database; never invent an ID.
+database_id = "SET_AFTER_D1_CREATE"
+migrations_dir = "migrations"
+
+[vars]
+ALLOWED_ORIGINS = "https://phcristovam.github.io"
+TURNSTILE_HOSTNAMES = "phcristovam.github.io"

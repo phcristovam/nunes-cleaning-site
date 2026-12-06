@@ -12,7 +12,7 @@ Open `http://127.0.0.1:4173/`.
 
 ## Deployment
 
-This site is static and is published through GitHub Pages. The quote form is currently a visual preview and needs a real email endpoint before production lead collection.
+This site is static and is published through GitHub Pages. A Cloudflare Worker + D1 + Resend endpoint is prepared under `cloudflare/worker/`; it is not deployed or configured yet. Until the D1 database, Turnstile, Resend sender, and client recipient email are configured and tested, the quote form remains preview-only and does not send requests.
 
 ## Glass treatment
 

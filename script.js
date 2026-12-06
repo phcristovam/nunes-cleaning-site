@@ -133,7 +133,97 @@ document.querySelectorAll('.reveal').forEach(element => observer.observe(element
 
 const form = document.querySelector('[data-quote-form]');
 const status = document.querySelector('[data-form-status]');
-form?.addEventListener('submit', (event) => {
+const formPreviewNote = document.querySelector('[data-form-preview-note]');
+const quoteSubmitButton = document.querySelector('[data-quote-submit]');
+const turnstileSlot = document.querySelector('[data-turnstile-widget]');
+const leadConfig = window.NUNES_LEAD_CONFIG || {};
+let turnstileWidgetId = null;
+let turnstileToken = '';
+
+function setupTurnstile() {
+  if (!turnstileSlot || !leadConfig.turnstileSiteKey) return;
+  turnstileSlot.hidden = false;
+  const renderWidget = () => {
+    if (!window.turnstile || turnstileWidgetId !== null) return;
+    turnstileWidgetId = window.turnstile.render(turnstileSlot, {
+      sitekey: leadConfig.turnstileSiteKey,
+      callback: token => { turnstileToken = token; },
+      'expired-callback': () => { turnstileToken = ''; },
+      'error-callback': () => { turnstileToken = ''; },
+    });
+  };
+  if (window.turnstile) {
+    renderWidget();
+    return;
+  }
+  const turnstileScript = document.createElement('script');
+  turnstileScript.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  turnstileScript.async = true;
+  turnstileScript.defer = true;
+  turnstileScript.onload = renderWidget;
+  turnstileScript.onerror = () => {
+    if (status) status.textContent = 'The security check could not load. Please try again later.';
+  };
+  document.head.appendChild(turnstileScript);
+}
+
+const workerUrl = String(leadConfig.workerUrl || '').replace(/\/$/u, '');
+const leadEndpoint = workerUrl ? (workerUrl.endsWith('/submit') ? workerUrl : `${workerUrl}/submit`) : '';
+const liveLeadFormEnabled = Boolean(leadEndpoint && leadConfig.turnstileSiteKey);
+if (liveLeadFormEnabled) {
+  if (formPreviewNote) formPreviewNote.textContent = 'Your request will be sent securely to the Nunes team.';
+  if (quoteSubmitButton?.firstChild) quoteSubmitButton.firstChild.textContent = 'Send request ';
+  setupTurnstile();
+}
+
+form?.addEventListener('submit', async event => {
   event.preventDefault();
-  status.textContent = 'Preview only. This request was not sent. Please do not rely on this form until an email service is connected.';
+  if (!status) return;
+  if (!liveLeadFormEnabled) {
+    status.textContent = 'Preview only. This request was not sent because the secure form service is not connected yet.';
+    return;
+  }
+  if (!turnstileToken) {
+    status.textContent = 'Complete the security check before sending your request.';
+    return;
+  }
+
+  if (quoteSubmitButton) {
+    quoteSubmitButton.disabled = true;
+    quoteSubmitButton.setAttribute('aria-busy', 'true');
+  }
+  status.textContent = 'Sending your request…';
+  const payload = Object.fromEntries(new FormData(form).entries());
+  payload.turnstileToken = turnstileToken;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(leadEndpoint, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.received !== true) {
+      status.textContent = response.status === 400
+        ? 'The security check or form details could not be verified. Please try again.'
+        : 'We could not send your request right now. Please try again later.';
+      return;
+    }
+    form.reset();
+    status.textContent = result.emailSent === false
+      ? 'Your request was received, but the email notification was delayed. Please contact Nunes if you need a quick response.'
+      : 'Thanks. Your request was received, and the Nunes team will follow up soon.';
+  } catch {
+    status.textContent = 'Connection issue. Your request was not confirmed; please try again.';
+  } finally {
+    clearTimeout(timeout);
+    turnstileToken = '';
+    if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+    if (quoteSubmitButton) {
+      quoteSubmitButton.disabled = false;
+      quoteSubmitButton.removeAttribute('aria-busy');
+    }
+  }
 });
