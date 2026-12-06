@@ -34,9 +34,12 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 .skip-link:focus { top: 16px; }
 :where(a, button, input, select, summary):focus-visible { outline: 3px solid rgba(210,10,108,.45); outline-offset: 4px; }
 
-.site-header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.92); border-bottom: 1px solid rgba(32,32,37,.08); backdrop-filter: blur(16px); transition: box-shadow .3s ease, background .3s ease; }
+.site-header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.78); border-bottom: 1px solid rgba(255,255,255,.8); backdrop-filter: blur(24px) saturate(1.25); -webkit-backdrop-filter: blur(24px) saturate(1.25); transition: box-shadow .3s ease, background .3s ease; }
+.site-header.has-liquid-glass { background: rgba(255,255,255,.86); }
+.site-header.has-liquid-glass > canvas { opacity: .58 !important; mix-blend-mode: soft-light; }
+.header-glass-pane { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .site-header.is-scrolled { box-shadow: 0 12px 30px rgba(49,18,35,.08); }
-.header-inner { min-height: 78px; display: flex; align-items: center; gap: 34px; }
+.header-inner { position: relative; z-index: 2; min-height: 78px; display: flex; align-items: center; gap: 34px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; color: var(--pink); }
 .brand-mark svg { width: 100%; height: 100%; fill: currentColor; }
@@ -64,7 +67,11 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 .hero-slide img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 58%; transform: scale(1.03); }
 .hero-image-shade { position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, rgba(24,13,20,.84) 0%, rgba(24,13,20,.57) 38%, rgba(24,13,20,.14) 72%, rgba(24,13,20,.25) 100%), linear-gradient(0deg, rgba(24,13,20,.7) 0%, rgba(24,13,20,0) 62%); }
 .hero-band-content { position: relative; z-index: 2; min-height: 720px; display: flex; flex-direction: column; justify-content: flex-end; padding: 86px 0 102px; color: #fff; }
-.hero-band-content .eyebrow { color: #ffd2e6; margin-bottom: 20px; }
+.hero-band-content .eyebrow { color: #fff0f7; margin-bottom: 20px; }
+.hero-glass-label { position: sticky; top: 92px; z-index: 5; align-self: flex-start; width: max-content; max-width: 100%; margin-bottom: 20px; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; background: rgba(255,255,255,.13); box-shadow: inset 0 1px rgba(255,255,255,.3), 0 10px 24px rgba(18,8,18,.13); backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); }
+.hero-glass-pane { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.hero-band-content .hero-glass-content { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 15px; color: #fff0f7; line-height: 1.3; }
+.hero-glass-content .eyebrow-dot { flex: 0 0 7px; }
 .hero-band-content .eyebrow-dot { box-shadow: 0 0 0 5px rgba(255,210,230,.16); }
 .hero-band-content h1 { max-width: 880px; margin-bottom: 34px; color: #fff; font-size: clamp(58px, 8.2vw, 126px); line-height: .88; letter-spacing: -.075em; }
 .hero-band-content h1 em { color: #ffb2d5; }
@@ -127,11 +134,11 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 .fact-list strong { color: var(--pink); font-size: 10px; letter-spacing: .11em; text-transform: uppercase; }
 .fact-list span { color: var(--ink-soft); font-size: 13px; line-height: 1.45; }
 
-.services-section { background: var(--mist); }
+.services-section { background: radial-gradient(circle at 85% 15%, #f9ddea 0, transparent 34%), linear-gradient(135deg, #fbfafb 10%, #f6eff4 100%); }
 .section-top { display: flex; align-items: end; justify-content: space-between; gap: 40px; margin-bottom: 56px; }
 .section-note { max-width: 300px; margin: 0 0 3px; color: var(--ink-soft); font-size: 14px; line-height: 1.65; }
 .service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-.service-card { min-height: 300px; display: flex; flex-direction: column; justify-content: space-between; padding: 28px; border: 1px solid var(--line); border-radius: var(--radius-card); background: #fff; transition: transform .3s var(--ease), box-shadow .3s ease; }
+.service-card { min-height: 300px; display: flex; flex-direction: column; justify-content: space-between; padding: 28px; border: 1px solid rgba(255,255,255,.8); border-radius: var(--radius-card); background: rgba(255,255,255,.68); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 12px 32px rgba(94,45,70,.045); backdrop-filter: blur(18px) saturate(1.15); -webkit-backdrop-filter: blur(18px) saturate(1.15); transition: transform .3s var(--ease), box-shadow .3s ease; }
 .service-card:hover { transform: translateY(-6px); box-shadow: 0 20px 38px rgba(43,23,34,.08); }
 .service-featured { color: #fff; border-color: var(--pink-deep); background: var(--pink); box-shadow: 0 20px 50px rgba(210,10,108,.2); }
 .service-top { display: flex; justify-content: space-between; align-items: center; }
@@ -214,9 +221,9 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 .step h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: -.03em; }
 .step p { max-width: 410px; margin: 0; color: var(--ink-soft); font-size: 14px; }
 
-.trust-section { padding: 72px 0; background: #fff; }
+.trust-section { padding: 72px 0; background: linear-gradient(135deg, #fff 25%, #fdf3f8 100%); }
 .trust-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.trust-card { min-height: 230px; padding: 24px; border-top: 2px solid var(--pink); background: var(--mist); }
+.trust-card { min-height: 230px; padding: 24px; border: 1px solid rgba(255,255,255,.86); border-top: 2px solid var(--pink); background: rgba(255,255,255,.62); box-shadow: 0 12px 26px rgba(94,45,70,.04); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .trust-card > span { color: var(--pink); font-size: 10px; font-weight: 700; letter-spacing: .1em; }
 .trust-card h3 { max-width: 220px; margin: 45px 0 10px; font-size: 21px; line-height: 1.08; letter-spacing: -.035em; }
 .trust-card p { max-width: 270px; margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
@@ -303,7 +310,7 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
   .desktop-nav, .header-actions .text-link { display: none; }
   .header-actions { margin-left: auto; }
   .menu-toggle { display: block; }
-  .mobile-menu { display: grid; position: absolute; inset: 78px 0 auto; padding: 20px 24px 26px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.97); box-shadow: 0 18px 30px rgba(49,18,35,.1); opacity: 0; visibility: hidden; transform: translateY(-10px); transition: opacity .25s ease, visibility .25s ease, transform .25s ease; }
+  .mobile-menu { display: grid; position: absolute; inset: 78px 0 auto; padding: 20px 24px 26px; border-bottom: 1px solid var(--line); background: #fff; box-shadow: 0 18px 30px rgba(49,18,35,.1); opacity: 0; visibility: hidden; transform: translateY(-10px); transition: opacity .25s ease, visibility .25s ease, transform .25s ease; }
   .mobile-menu.is-open { opacity: 1; visibility: visible; transform: translateY(0); }
   .mobile-menu a { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 17px; font-weight: 600; }
   .mobile-menu a:last-child { color: var(--pink); border: 0; }
