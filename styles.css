@@ -104,7 +104,7 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 
 .section { padding: 132px 0; }
 .intro-section { background: var(--paper); }
-.intro-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 100px; align-items: end; }
+.intro-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 100px; align-items: center; }
 .section-heading h2, .section-top h2, .process-intro h2 { margin: 0; font-size: clamp(40px, 4.5vw, 64px); line-height: .98; }
 .intro-copy { max-width: 460px; color: var(--ink-soft); font-size: 17px; line-height: 1.7; }
 .intro-copy p { margin-bottom: 18px; }
