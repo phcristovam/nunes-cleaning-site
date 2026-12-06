@@ -135,5 +135,5 @@ const form = document.querySelector('[data-quote-form]');
 const status = document.querySelector('[data-form-status]');
 form?.addEventListener('submit', (event) => {
   event.preventDefault();
-  status.textContent = 'Preview only — this request was not sent. Please do not rely on this form until an email service is connected.';
+  status.textContent = 'Preview only. This request was not sent. Please do not rely on this form until an email service is connected.';
 });
