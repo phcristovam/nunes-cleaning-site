@@ -137,3 +137,26 @@ form?.addEventListener('submit', (event) => {
   event.preventDefault();
   status.textContent = 'Preview only. This request was not sent. Please do not rely on this form until an email service is connected.';
 });
+
+const glassClickTargets = '.button, .circle-button, .menu-toggle';
+const triggerGlassClick = (element, x = '50%', y = '50%') => {
+  element.style.setProperty('--glass-x', x);
+  element.style.setProperty('--glass-y', y);
+  element.classList.remove('is-glass-pressed');
+  void element.offsetWidth;
+  element.classList.add('is-glass-pressed');
+  clearTimeout(element._glassClickTimer);
+  element._glassClickTimer = setTimeout(() => element.classList.remove('is-glass-pressed'), 520);
+};
+
+document.addEventListener('pointerdown', (event) => {
+  const target = event.target.closest(glassClickTargets);
+  if (!target) return;
+  const rect = target.getBoundingClientRect();
+  triggerGlassClick(target, `${((event.clientX - rect.left) / rect.width) * 100}%`, `${((event.clientY - rect.top) / rect.height) * 100}%`);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const target = event.target.closest(glassClickTargets);
+  if (target) triggerGlassClick(target);
+});
