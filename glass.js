@@ -9,6 +9,7 @@
   let heroLens = null;
   let headerLens = null;
   let navLens = null;
+  let navHandlersReady = false;
   let loading = false;
   let safetyTimer = null;
 
@@ -92,48 +93,11 @@
       }
     }
 
-    if (!navLens) {
-      const nav = document.querySelector('.desktop-nav');
-      const lensElement = document.querySelector('[data-liquid-nav-lens]');
-      if (nav && lensElement) {
-        const moveLens = (link, animate = true) => {
-          if (!link) return;
-          const left = link.offsetLeft - 12;
-          const width = link.offsetWidth + 24;
-          const fromLeft = Number.parseFloat(lensElement.style.left) || left;
-          const fromWidth = Number.parseFloat(lensElement.style.width) || width;
-          lensElement._navMove?.cancel();
-          nav.style.setProperty('--nav-lens-left', `${left}px`);
-          nav.style.setProperty('--nav-lens-width', `${width}px`);
-          nav.classList.add('has-nav-indicator');
-          lensElement.style.left = `${left}px`;
-          lensElement.style.width = `${width}px`;
-          lensElement.style.opacity = '1';
-          if (animate && fromLeft >= 0 && typeof lensElement.animate === 'function') {
-            lensElement._navMove = lensElement.animate(
-              [{ left: `${fromLeft}px`, width: `${fromWidth}px` }, { left: `${left}px`, width: `${width}px` }],
-              { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' }
-            );
-          }
-        };
-        lensElement.style.left = '-1000px';
-        lensElement.style.width = '88px';
-        const links = [...nav.querySelectorAll('a')];
-        const hideLens = () => {
-          nav.classList.remove('has-nav-indicator');
-          lensElement._navMove?.cancel();
-          lensElement.style.left = '-1000px';
-          lensElement.style.opacity = '0';
-        };
-        links.forEach(link => {
-          link.addEventListener('pointerenter', () => moveLens(link));
-          link.addEventListener('focus', () => moveLens(link));
-          link.addEventListener('click', () => moveLens(link));
-        });
-        nav.addEventListener('pointerleave', hideLens);
-        nav.addEventListener('focusout', event => {
-          if (!nav.contains(event.relatedTarget)) hideLens();
-        });
+    const nav = document.querySelector('.desktop-nav');
+    const lensElement = document.querySelector('[data-liquid-nav-lens]');
+    if (nav && lensElement && !navHandlersReady) {
+      const initializeNavLens = () => {
+        if (navLens || typeof window.liquidGL !== 'function') return;
         try {
           navLens = window.liquidGL({
             target: '[data-liquid-nav-lens]',
@@ -161,7 +125,50 @@
           console.warn('Navigation liquid glass unavailable; retaining CSS glass.', error);
           navLens = null;
         }
-      }
+      };
+      const moveLens = (link, animate = true) => {
+        if (!link) return;
+        const left = link.offsetLeft - 12;
+        const width = link.offsetWidth + 24;
+        const fromLeft = Number.parseFloat(lensElement.style.left) || left;
+        const fromWidth = Number.parseFloat(lensElement.style.width) || width;
+        lensElement._navMove?.cancel();
+        nav.style.setProperty('--nav-lens-left', `${left}px`);
+        nav.style.setProperty('--nav-lens-width', `${width}px`);
+        nav.classList.add('has-nav-indicator');
+        lensElement.style.left = `${left}px`;
+        lensElement.style.width = `${width}px`;
+        lensElement.style.opacity = '1';
+        initializeNavLens();
+        if (animate && fromLeft >= 0 && typeof lensElement.animate === 'function') {
+          lensElement._navMove = lensElement.animate(
+            [{ left: `${fromLeft}px`, width: `${fromWidth}px` }, { left: `${left}px`, width: `${width}px` }],
+            { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' }
+          );
+        }
+      };
+      lensElement.style.left = '-1000px';
+      lensElement.style.width = '88px';
+      lensElement.style.opacity = '0';
+      const links = [...nav.querySelectorAll('a')];
+      const hideLens = () => {
+        nav.classList.remove('has-nav-indicator', 'has-liquid-glass');
+        lensElement._navMove?.cancel();
+        navLens?.destroy?.();
+        navLens = null;
+        lensElement.style.left = '-1000px';
+        lensElement.style.opacity = '0';
+      };
+      links.forEach(link => {
+        link.addEventListener('pointerenter', () => moveLens(link));
+        link.addEventListener('focus', () => moveLens(link));
+        link.addEventListener('click', () => moveLens(link));
+      });
+      nav.addEventListener('pointerleave', hideLens);
+      nav.addEventListener('focusout', event => {
+        if (!nav.contains(event.relatedTarget)) hideLens();
+      });
+      navHandlersReady = true;
     }
 
     if (servicesInView && !serviceLenses.length && serviceGrid) {
