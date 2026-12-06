@@ -47,22 +47,14 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 .brand-copy { display: grid; line-height: 1.05; }
 .brand-copy strong { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
 .brand-copy span { color: var(--pink); font-size: 9px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; margin-top: 3px; }
-.desktop-nav { display: flex; align-items: center; gap: 26px; margin-left: auto; }
-.desktop-nav a, .text-link { color: var(--ink-soft); font-size: 13px; font-weight: 600; transition: color .2s ease; }
-.desktop-nav a:hover, .text-link:hover { color: var(--pink); }
+.desktop-nav { position: relative; display: flex; align-items: center; gap: 26px; margin-left: auto; }
+.nav-glass-lens { position: absolute; z-index: 1; top: 50%; left: 0; width: 88px; height: 42px; border: 1px solid rgba(255,255,255,.78); border-radius: 999px; opacity: 1; pointer-events: none; transform: translateY(-50%); transition: left .28s cubic-bezier(.2,.8,.2,1), width .28s cubic-bezier(.2,.8,.2,1); background: rgba(255,255,255,.16); box-shadow: inset 0 1px rgba(255,255,255,.8), 0 5px 15px rgba(53,26,43,.13); }
+.desktop-nav a { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 42px; padding: 0 2px; color: var(--ink-soft); font-size: 13px; font-weight: 600; transition: color .2s ease; }
+.desktop-nav a:hover, .desktop-nav a:focus-visible { color: var(--ink); }
 .header-actions { display: flex; align-items: center; gap: 17px; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 20px; border: 0; border-radius: 100px; padding: 14px 20px; background: var(--pink); color: #fff; font-size: 13px; font-weight: 700; line-height: 1; box-shadow: 0 12px 24px rgba(210,10,108,.18); transition: transform .25s var(--ease), background .25s ease, box-shadow .25s ease; }
 .button:hover { background: var(--pink-deep); transform: translateY(-2px); box-shadow: 0 16px 28px rgba(210,10,108,.23); }
 .button span { font-size: 17px; font-weight: 400; }
-.button, .circle-button, .menu-toggle { position: relative; overflow: hidden; isolation: isolate; }
-.button::before, .circle-button::before, .menu-toggle::before { content: ''; position: absolute; z-index: 0; inset: 1px; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(circle at var(--glass-x, 50%) var(--glass-y, 50%), rgba(255,255,255,.72), rgba(255,255,255,.18) 30%, transparent 68%); backdrop-filter: blur(9px) saturate(1.5); -webkit-backdrop-filter: blur(9px) saturate(1.5); transform: scale(.82); transition: opacity .12s ease, transform .18s ease; }
-.button::after, .circle-button::after, .menu-toggle::after { content: ''; position: absolute; z-index: 1; top: -35%; left: -55%; width: 34%; height: 170%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.78), transparent); filter: blur(7px); transform: translateX(-220%) skewX(-18deg); }
-.button > *, .circle-button > *, .menu-toggle > * { position: relative; z-index: 2; }
-.button.is-glass-pressed, .circle-button.is-glass-pressed, .menu-toggle.is-glass-pressed { transform: scale(.965); filter: saturate(1.16) brightness(1.06); box-shadow: inset 0 1px rgba(255,255,255,.82), 0 0 0 1px rgba(255,255,255,.5), 0 9px 22px rgba(210,10,108,.2); }
-.button.is-glass-pressed::before, .circle-button.is-glass-pressed::before, .menu-toggle.is-glass-pressed::before { opacity: 1; transform: scale(1); }
-.button.is-glass-pressed::after, .circle-button.is-glass-pressed::after, .menu-toggle.is-glass-pressed::after { opacity: 1; animation: glass-button-sweep .52s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes glass-button-sweep { from { transform: translateX(-220%) skewX(-18deg); } to { transform: translateX(480%) skewX(-18deg); } }
-@media (prefers-reduced-motion: reduce) { .button.is-glass-pressed, .circle-button.is-glass-pressed, .menu-toggle.is-glass-pressed { transition: none; } .button.is-glass-pressed::after, .circle-button.is-glass-pressed::after, .menu-toggle.is-glass-pressed::after { animation: none; } }
 .button-small { padding: 12px 16px; gap: 10px; font-size: 12px; }
 .menu-toggle { display: none; border: 0; background: transparent; padding: 8px; }
 .menu-toggle span { display: block; width: 24px; height: 1.5px; margin: 5px 0; background: var(--ink); transition: transform .25s ease, opacity .25s ease; }

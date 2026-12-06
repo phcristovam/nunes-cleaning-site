@@ -2,12 +2,14 @@
 (() => {
   const desktopMotion = window.matchMedia('(min-width: 981px) and (prefers-reduced-motion: no-preference)');
   const header = document.querySelector('[data-header]');
+  const hero = document.querySelector('.hero-image-band');
   const serviceGrid = document.querySelector('.service-grid');
   let servicesInView = false;
   let serviceLenses = [];
   let heroLens = null;
   let headerLens = null;
   let footerLens = null;
+  let navLens = null;
   let loading = false;
   let safetyTimer = null;
 
@@ -22,10 +24,13 @@
     heroLens?.destroy?.();
     headerLens?.destroy?.();
     footerLens?.destroy?.();
+    navLens?.destroy?.();
     removeServiceLenses();
     heroLens = null;
     headerLens = null;
     footerLens = null;
+    navLens = null;
+    hero?.classList.remove('has-liquid-glass');
     header?.classList.remove('has-liquid-glass');
     document.querySelector('.hero-footer-line')?.classList.remove('has-liquid-glass');
     document.documentElement.removeAttribute('data-glass-engine');
@@ -83,7 +88,7 @@
           shadow: false,
           specular: false,
           reveal: 'fade',
-          on: { init() { document.documentElement.setAttribute('data-glass-engine', 'ready'); } }
+          on: { init() { hero?.classList.add('has-liquid-glass'); } }
         });
       } catch (error) {
         console.warn('Hero liquid glass unavailable; retaining CSS glass.', error);
@@ -112,6 +117,64 @@
       } catch (error) {
         console.warn('Hero footer liquid glass unavailable; retaining CSS glass.', error);
         footerLens = null;
+      }
+    }
+
+    if (!navLens) {
+      const nav = document.querySelector('.desktop-nav');
+      const lensElement = document.querySelector('[data-liquid-nav-lens]');
+      if (nav && lensElement) {
+        const moveLens = (link, animate = true) => {
+          if (!link) return;
+          const left = link.offsetLeft;
+          const width = link.offsetWidth;
+          const fromLeft = Number.parseFloat(lensElement.style.left) || left;
+          const fromWidth = Number.parseFloat(lensElement.style.width) || width;
+          lensElement._navMove?.cancel();
+          lensElement.style.left = `${left}px`;
+          lensElement.style.width = `${width}px`;
+          lensElement.style.opacity = '1';
+          if (animate && typeof lensElement.animate === 'function') {
+            lensElement._navMove = lensElement.animate(
+              [{ left: `${fromLeft}px`, width: `${fromWidth}px` }, { left: `${left}px`, width: `${width}px` }],
+              { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' }
+            );
+          }
+        };
+        const links = [...nav.querySelectorAll('a')];
+        links.forEach(link => {
+          link.addEventListener('pointerenter', () => moveLens(link));
+          link.addEventListener('focus', () => moveLens(link));
+          link.addEventListener('click', () => moveLens(link));
+        });
+        moveLens(links[0]);
+        try {
+          navLens = window.liquidGL({
+            target: '[data-liquid-nav-lens]',
+            content: false,
+            snapshot: 'main',
+            engine: 'auto',
+            resolution: 2.2,
+            refraction: 0.026,
+            aberration: 1,
+            bevelDepth: 0.11,
+            bevelWidth: 0.17,
+            frost: 0,
+            shadow: true,
+            specular: true,
+            reveal: 'none',
+            interaction: 'fluid',
+            interactionStrength: 0.62,
+            interactionRadius: 0.5,
+            interactionViscosity: 0.32,
+            magnify: 1.04,
+            tint: 'rgba(255, 247, 252, 0.18)',
+            on: { init() { nav.classList.add('has-liquid-glass'); } }
+          });
+        } catch (error) {
+          console.warn('Navigation liquid glass unavailable; retaining CSS glass.', error);
+          navLens = null;
+        }
       }
     }
 
