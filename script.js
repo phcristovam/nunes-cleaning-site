@@ -84,6 +84,23 @@ carousel?.addEventListener('focusout', startCarousel);
 renderCarousel();
 startCarousel();
 
+const heroSlides = [...document.querySelectorAll('[data-hero-slide]')];
+let heroIndex = 0;
+let heroTimer;
+const rotateHero = () => {
+  if (heroSlides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  heroSlides[heroIndex].classList.remove('is-active');
+  heroIndex = (heroIndex + 1) % heroSlides.length;
+  heroSlides[heroIndex].classList.add('is-active');
+};
+if (heroSlides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  heroTimer = setInterval(rotateHero, 6800);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearInterval(heroTimer);
+    else heroTimer = setInterval(rotateHero, 6800);
+  });
+}
+
 const header = document.querySelector('[data-header]');
 const updateHeader = () => header?.classList.toggle('is-scrolled', window.scrollY > 12);
 window.addEventListener('scroll', updateHeader, { passive: true });

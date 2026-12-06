@@ -55,12 +55,15 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 .menu-toggle span { display: block; width: 24px; height: 1.5px; margin: 5px 0; background: var(--ink); transition: transform .25s ease, opacity .25s ease; }
 .mobile-menu { display: none; }
 
-.hero { position: relative; overflow: hidden; padding: 0; background: #1d1720; }
+.hero { position: relative; overflow: hidden; padding: 0; background: transparent; }
 .hero-wash { display: none; }
-.hero-image-band { position: relative; min-height: 670px; overflow: hidden; }
-.hero-image-band img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 58%; transform: scale(1.03); }
-.hero-image-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(24,13,20,.84) 0%, rgba(24,13,20,.57) 38%, rgba(24,13,20,.14) 72%, rgba(24,13,20,.25) 100%), linear-gradient(0deg, rgba(24,13,20,.7) 0%, rgba(24,13,20,0) 62%); }
-.hero-band-content { position: relative; z-index: 1; min-height: 670px; display: flex; flex-direction: column; justify-content: flex-end; padding: 86px 0 46px; color: #fff; }
+.hero-image-band { position: relative; min-height: 720px; overflow: hidden; background: #1d1720; }
+.hero-image-band img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 58%; transform: scale(1.03); }
+.hero-slide { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 1.6s ease-in-out; }
+.hero-slide.is-active { opacity: 1; }
+.hero-slide img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 58%; transform: scale(1.03); }
+.hero-image-shade { position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, rgba(24,13,20,.84) 0%, rgba(24,13,20,.57) 38%, rgba(24,13,20,.14) 72%, rgba(24,13,20,.25) 100%), linear-gradient(0deg, rgba(24,13,20,.7) 0%, rgba(24,13,20,0) 62%); }
+.hero-band-content { position: relative; z-index: 2; min-height: 720px; display: flex; flex-direction: column; justify-content: flex-end; padding: 86px 0 102px; color: #fff; }
 .hero-band-content .eyebrow { color: #ffd2e6; margin-bottom: 20px; }
 .hero-band-content .eyebrow-dot { box-shadow: 0 0 0 5px rgba(255,210,230,.16); }
 .hero-band-content h1 { max-width: 880px; margin-bottom: 34px; color: #fff; font-size: clamp(58px, 8.2vw, 126px); line-height: .88; letter-spacing: -.075em; }
@@ -75,7 +78,7 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 .hero-signature { display: flex; align-items: center; gap: 12px; margin-top: 56px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.3); color: rgba(255,255,255,.72); font-size: 11px; letter-spacing: .04em; }
 .hero-signature strong { color: #fff; font-size: 12px; }
 .hero-signature span:last-child { margin-left: auto; text-transform: uppercase; letter-spacing: .14em; }
-.hero-footer-line { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 17px 0; color: var(--ink-soft); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.hero-footer-line { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 17px 0; border-top: 1px solid rgba(255,255,255,.28); color: rgba(255,255,255,.72); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .hero-footer-line span:last-child { color: var(--pink); }
 .hero-proof, .hero-visual, .hero-grid { display: none; }
 .trust-strip { display: none; }
@@ -260,7 +263,7 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 @keyframes softPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(210,10,108,0); } 50% { box-shadow: 0 0 0 7px rgba(210,10,108,.06); } }
 
 /* Compact rhythm — keeps the page editorial without oversized gaps */
-.hero { padding: 44px 0 16px; }
+.hero { padding: 0; }
 .hero-grid { min-height: 460px; gap: 40px; }
 .hero-lede { margin-bottom: 22px; }
 .hero-proof { margin-top: 28px; }
@@ -316,8 +319,8 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
   .brand-copy span { font-size: 8px; }
   .header-actions .button-small { display: none; }
   .hero { padding-top: 0; }
-  .hero-image-band, .hero-band-content { min-height: 620px; }
-  .hero-band-content { padding: 72px 0 30px; }
+  .hero-image-band, .hero-band-content { min-height: 700px; }
+  .hero-band-content { padding: 72px 0 100px; }
   .hero-band-content h1 { margin-bottom: 28px; font-size: clamp(54px, 15vw, 82px); }
   .hero-bottom-row { grid-template-columns: 1fr; gap: 26px; }
   .hero-actions { align-items: flex-start; flex-direction: column; gap: 18px; }
