@@ -125,16 +125,16 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 .value-card p { max-width: 260px; color: var(--ink-soft); font-size: 14px; line-height: 1.65; }
 
 .about-detail { display: grid; grid-template-columns: .92fr 1.08fr; gap: 0; align-items: stretch; margin-top: 76px; padding-top: 0; border-top: 1px solid var(--line); }
-.about-image { position: relative; overflow: hidden; min-height: 430px; border-radius: 18px 0 0 18px; background: var(--pink-soft); }
+.about-image { position: relative; overflow: hidden; min-height: 430px; border-radius: 0 18px 18px 0; background: var(--pink-soft); }
 .about-image::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(19,13,18,.02) 40%, rgba(19,13,18,.7) 100%); pointer-events: none; }
 .about-image img { display: block; width: 100%; height: 100%; min-height: 430px; object-fit: cover; object-position: center; }
 .about-image-caption { position: absolute; z-index: 1; right: 26px; bottom: 24px; left: 26px; display: flex; align-items: end; justify-content: space-between; gap: 20px; color: #fff; }
 .about-image-caption span { color: #ffd2e6; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .about-image-caption strong { font-size: 13px; font-weight: 600; }
-.about-facts { display: flex; flex-direction: column; justify-content: center; max-width: none; padding: 48px 58px; border: 1px solid rgba(210,10,108,.1); border-left: 0; border-radius: 0 18px 18px 0; background: linear-gradient(145deg, #fff 0%, #fff7fb 100%); }
+.about-facts { display: flex; flex-direction: column; justify-content: center; max-width: none; padding: 48px 58px; border: 1px solid rgba(210,10,108,.16); border-right: 0; border-radius: 18px 0 0 18px; background: linear-gradient(145deg, #fff0f7 0%, #f9dce9 100%); }
 .about-facts h3 { max-width: 450px; margin: 0 0 14px; font-size: clamp(32px, 3.4vw, 52px); line-height: .98; letter-spacing: -.055em; }
 .about-facts > p:not(.eyebrow) { max-width: 500px; margin-bottom: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.7; }
-.about-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 34px 0 30px; padding-top: 22px; border-top: 1px solid var(--line); }
+.about-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 34px 0 30px; padding-top: 22px; border-top: 1px solid rgba(210,10,108,.18); }
 .about-points div { display: grid; gap: 8px; }
 .about-points strong { color: var(--pink); font-size: 10px; letter-spacing: .12em; }
 .about-points span { max-width: 120px; color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.4; }
@@ -336,9 +336,9 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
   .painting-visual { max-width: 620px; min-height: 390px; }
   .process-grid { gap: 60px; }
   .about-detail { gap: 0; }
-  .about-image { min-height: 360px; border-radius: 18px 18px 0 0; }
+  .about-image { order: -1; min-height: 360px; border-radius: 18px 18px 0 0; }
   .about-image img { min-height: 360px; }
-  .about-facts { padding: 40px 34px; border: 1px solid rgba(210,10,108,.1); border-top: 0; border-radius: 0 0 18px 18px; }
+  .about-facts { padding: 40px 34px; border: 1px solid rgba(210,10,108,.16); border-top: 0; border-right: 1px solid rgba(210,10,108,.16); border-radius: 0 0 18px 18px; }
   .quote-card { padding: 44px; }
 }
 
