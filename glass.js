@@ -109,20 +109,31 @@
           lensElement.style.left = `${left}px`;
           lensElement.style.width = `${width}px`;
           lensElement.style.opacity = '1';
-          if (animate && typeof lensElement.animate === 'function') {
+          if (animate && fromLeft >= 0 && typeof lensElement.animate === 'function') {
             lensElement._navMove = lensElement.animate(
               [{ left: `${fromLeft}px`, width: `${fromWidth}px` }, { left: `${left}px`, width: `${width}px` }],
               { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' }
             );
           }
         };
+        lensElement.style.left = '-1000px';
+        lensElement.style.width = '88px';
         const links = [...nav.querySelectorAll('a')];
+        const hideLens = () => {
+          nav.classList.remove('has-nav-indicator');
+          lensElement._navMove?.cancel();
+          lensElement.style.left = '-1000px';
+          lensElement.style.opacity = '0';
+        };
         links.forEach(link => {
           link.addEventListener('pointerenter', () => moveLens(link));
           link.addEventListener('focus', () => moveLens(link));
           link.addEventListener('click', () => moveLens(link));
         });
-        moveLens(links[0]);
+        nav.addEventListener('pointerleave', hideLens);
+        nav.addEventListener('focusout', event => {
+          if (!nav.contains(event.relatedTarget)) hideLens();
+        });
         try {
           navLens = window.liquidGL({
             target: '[data-liquid-nav-lens]',
