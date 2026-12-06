@@ -41,6 +41,7 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 .site-header.is-scrolled { box-shadow: 0 12px 30px rgba(49,18,35,.08); }
 .header-inner { position: relative; z-index: 2; min-height: 78px; display: flex; align-items: center; gap: 34px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.brand-logo { display: block; width: 154px; height: 58px; object-fit: contain; object-position: left center; }
 .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; color: var(--pink); }
 .brand-mark svg { width: 100%; height: 100%; fill: currentColor; }
 .brand-copy { display: grid; line-height: 1.05; }
@@ -341,6 +342,7 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
   :root { --shell: min(100% - 32px, 1240px); }
   .header-inner { min-height: 70px; }
   .mobile-menu { inset: 70px 0 auto; }
+  .brand-logo { width: 142px; height: 54px; }
   .brand-copy strong { font-size: 18px; }
   .brand-copy span { font-size: 8px; }
   .header-actions .button-small { display: none; }
