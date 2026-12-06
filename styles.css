@@ -137,8 +137,14 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 .services-section { background: radial-gradient(circle at 85% 15%, #f9ddea 0, transparent 34%), linear-gradient(135deg, #fbfafb 10%, #f6eff4 100%); }
 .section-top { display: flex; align-items: end; justify-content: space-between; gap: 40px; margin-bottom: 56px; }
 .section-note { max-width: 300px; margin: 0 0 3px; color: var(--ink-soft); font-size: 14px; line-height: 1.65; }
-.service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-.service-card { min-height: 300px; display: flex; flex-direction: column; justify-content: space-between; padding: 28px; border: 1px solid rgba(255,255,255,.8); border-radius: var(--radius-card); background: rgba(255,255,255,.68); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 12px 32px rgba(94,45,70,.045); backdrop-filter: blur(18px) saturate(1.15); -webkit-backdrop-filter: blur(18px) saturate(1.15); transition: transform .3s var(--ease), box-shadow .3s ease; }
+.service-grid { position: sticky; top: -100vh; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.service-card { position: relative; z-index: 1; min-height: 300px; display: flex; flex-direction: column; justify-content: space-between; padding: 28px; border: 1px solid rgba(255,255,255,.8); border-radius: var(--radius-card); background: rgba(255,255,255,.68); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 12px 32px rgba(94,45,70,.045); backdrop-filter: blur(18px) saturate(1.15); -webkit-backdrop-filter: blur(18px) saturate(1.15); transition: transform .3s var(--ease), box-shadow .3s ease; }
+.service-glass-pane { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.service-card > :not(.service-glass-pane) { position: relative; z-index: 2; }
+.service-grid.has-liquid-glass > canvas { opacity: .25 !important; }
+.service-grid.has-liquid-glass .service-card { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.service-grid.has-liquid-glass .service-card:not(.service-featured) { background: rgba(255,255,255,.48); }
+.service-grid.has-liquid-glass .service-featured { background: rgba(210,10,108,.88); }
 .service-card:hover { transform: translateY(-6px); box-shadow: 0 20px 38px rgba(43,23,34,.08); }
 .service-featured { color: #fff; border-color: var(--pink-deep); background: var(--pink); box-shadow: 0 20px 50px rgba(210,10,108,.2); }
 .service-top { display: flex; justify-content: space-between; align-items: center; }
@@ -369,6 +375,7 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
   .scope-layout { gap: 30px; }
   .scope-intro h2 { font-size: 43px; }
   .values-grid, .service-grid { grid-template-columns: 1fr; margin-top: 36px; }
+  .service-grid { position: static; }
   .value-card, .service-card { min-height: 248px; }
   .painting-section { padding: 60px 0; }
   .painting-grid { gap: 32px; }
