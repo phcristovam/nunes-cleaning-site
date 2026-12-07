@@ -1,88 +1,109 @@
-const pageTitle = 'Nunes Cleaning & Painting | Concord, New Hampshire';
-document.title = pageTitle;
-
 const results = [
-  { before: 'results/01-before.jpg', after: 'results/01-after.jpg', title: 'Bathroom reset', location: 'Deep cleaning · New Hampshire' },
-  { before: 'results/02-before.jpg', after: 'results/02-after.jpg', title: 'Bedroom reset', location: 'Recurring cleaning · New Hampshire' },
-  { before: 'results/03-before.jpg', after: 'results/03-after.jpg', title: 'Bedroom detail clean', location: 'Home refresh · New Hampshire' },
-  { before: 'results/04-before.jpg', after: 'results/04-after.jpg', title: 'Living space refresh', location: 'Deep cleaning · New Hampshire' },
-  { before: 'results/05-before.jpg', after: 'results/05-after.jpg', title: 'Kitchen & surfaces', location: 'Recurring cleaning · New Hampshire' },
-  { before: 'results/06-before.jpg', after: 'results/06-after.jpg', title: 'A fresh start', location: 'Move-in cleaning · New Hampshire' },
-  { before: 'results/07-before.jpg', after: 'results/07-after.jpg', title: 'The finishing details', location: 'Residential clean · New Hampshire' },
-  { before: 'results/08-before.jpg', after: 'results/08-after.jpg', title: 'Ready for the week', location: 'Recurring cleaning · New Hampshire' },
-  { before: 'results/09-before.jpg', after: 'results/09-after.jpg', title: 'Room to breathe', location: 'Deep cleaning · New Hampshire' },
-  { before: 'results/10-before.jpg', after: 'results/10-after.jpg', title: 'Kitchen reset', location: 'Home refresh · New Hampshire' },
-  { before: 'results/11-before.jpg', after: 'results/11-after.jpg', title: 'A calmer room', location: 'Residential clean · New Hampshire' },
-  { before: 'results/12-before.jpg', after: 'results/12-after.jpg', title: 'Clean from corner to corner', location: 'Deep cleaning · New Hampshire' },
-  { before: 'results/13-before.jpg', after: 'results/13-after.jpg', title: 'Small details, big difference', location: 'Home refresh · New Hampshire' },
-  { before: 'results/14-before.jpg', after: 'results/14-after.jpg', title: 'Come home to calm', location: 'Recurring cleaning · New Hampshire' }
+  { id: '04', title: 'Living room' },
+  { id: '03', title: 'Shower stall' },
+  { id: '05', title: 'Kitchen counters and range' },
+  { id: '08', title: 'Bedroom' },
+  { id: '07', title: 'Oven interior' },
+  { id: '10', title: 'Full bathroom' },
+  { id: '12', title: 'Dining room' },
+  { id: '01', title: 'Bathtub' },
+  { id: '09', title: 'Bedroom and workspace' },
+  { id: '11', title: 'Microwave' },
+  { id: '13', title: 'Guest bedroom' },
+  { id: '02', title: 'Toilet and floor' },
+  { id: '14', title: 'Refrigerator' },
+  { id: '06', title: 'Tub surround' }
 ];
+const photo = (id, side) => `assets/results/${id}-${side}.jpg`;
 
-const track = document.querySelector('[data-track]');
-const dots = document.querySelector('[data-dots]');
-const counter = document.querySelector('[data-counter]');
-const caption = document.querySelector('[data-caption]');
-const subcaption = document.querySelector('[data-subcaption]');
-let current = 0;
+// Recent projects: gallery of "after" photos; each opens a before/after lightbox.
+const projectsGrid = document.querySelector('[data-projects]');
+const moreButton = document.querySelector('[data-projects-more]');
+const smallScreen = window.matchMedia('(max-width: 640px)');
+const initialCount = () => (smallScreen.matches ? 6 : 9);
+let projectsExpanded = false;
 
-function renderCarousel() {
-  if (!track) return;
-  track.innerHTML = results.map((item, index) => `
-    <article class="result-slide" aria-label="Result ${index + 1} of ${results.length}">
-      <figure><img src="assets/${item.before}" alt="Before cleaning result ${index + 1}" loading="${index < 2 ? 'eager' : 'lazy'}"><figcaption class="photo-label">Before</figcaption></figure>
-      <figure><img src="assets/${item.after}" alt="After cleaning result ${index + 1}" loading="${index < 2 ? 'eager' : 'lazy'}"><figcaption class="photo-label after-label">After</figcaption></figure>
-    </article>
-  `).join('');
-  dots.innerHTML = results.map((_, index) => `<button type="button" aria-label="Go to result ${index + 1}" class="${index === current ? 'active' : ''}" data-dot="${index}"></button>`).join('');
-  updateCarousel();
+function renderProjects() {
+  if (!projectsGrid) return;
+  projectsGrid.innerHTML = results.map((item, index) => `
+    <button type="button" class="project-tile" data-project="${index}" aria-label="${item.title}: view before and after">
+      <img src="${photo(item.id, 'after')}" alt="After cleaning: ${item.title}" loading="lazy" width="1200" height="850">
+      <span class="project-tile-info" aria-hidden="true"><strong>${item.title}</strong><small>Before &amp; after ↗</small></span>
+    </button>`).join('');
+  applyProjectLimit();
 }
 
-function updateCarousel() {
-  if (!track) return;
-  track.style.transform = `translateX(-${current * 100}%)`;
-  const item = results[current];
-  counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(results.length).padStart(2, '0')}`;
-  caption.textContent = item.title;
-  subcaption.textContent = 'Selected before & after · Scope varies';
-  dots.querySelectorAll('button').forEach((dot, index) => dot.classList.toggle('active', index === current));
+function applyProjectLimit() {
+  if (!projectsGrid) return;
+  const limit = projectsExpanded ? results.length : initialCount();
+  projectsGrid.querySelectorAll('[data-project]').forEach((tile, index) => { tile.hidden = index >= limit; });
+  if (moreButton) moreButton.parentElement.hidden = projectsExpanded || limit >= results.length;
 }
 
-function moveCarousel(direction) {
-  current = (current + direction + results.length) % results.length;
-  updateCarousel();
-}
-
-document.querySelector('[data-prev]')?.addEventListener('click', () => moveCarousel(-1));
-document.querySelector('[data-next]')?.addEventListener('click', () => moveCarousel(1));
-dots?.addEventListener('click', (event) => {
-  const dot = event.target.closest('[data-dot]');
-  if (!dot) return;
-  current = Number(dot.dataset.dot);
-  updateCarousel();
+moreButton?.addEventListener('click', () => {
+  const firstNew = initialCount();
+  projectsExpanded = true;
+  applyProjectLimit();
+  projectsGrid.querySelectorAll('[data-project]')[firstNew]?.focus({ preventScroll: true });
 });
+smallScreen.addEventListener('change', applyProjectLimit);
 
-let touchStart = 0;
-track?.addEventListener('touchstart', (event) => { touchStart = event.changedTouches[0].screenX; }, { passive: true });
-track?.addEventListener('touchend', (event) => {
-  const delta = event.changedTouches[0].screenX - touchStart;
-  if (Math.abs(delta) > 45) moveCarousel(delta < 0 ? 1 : -1);
+const lightbox = document.querySelector('[data-lightbox]');
+const lbBefore = lightbox?.querySelector('[data-lightbox-before]');
+const lbAfter = lightbox?.querySelector('[data-lightbox-after]');
+const lbTitle = lightbox?.querySelector('[data-lightbox-title]');
+const lbCount = lightbox?.querySelector('[data-lightbox-count]');
+let lbIndex = 0;
+
+function showProject(index) {
+  if (!lightbox) return;
+  lbIndex = (index + results.length) % results.length;
+  const item = results[lbIndex];
+  lbBefore.src = photo(item.id, 'before');
+  lbBefore.alt = `Before cleaning: ${item.title}`;
+  lbAfter.src = photo(item.id, 'after');
+  lbAfter.alt = `After cleaning: ${item.title}`;
+  lbTitle.textContent = item.title;
+  lbCount.textContent = `Project ${lbIndex + 1} of ${results.length}. Scope varies by home.`;
+}
+
+function openLightbox(index) {
+  if (!lightbox || typeof lightbox.showModal !== 'function') return;
+  showProject(index);
+  lightbox.showModal();
+  document.body.classList.add('lightbox-open');
+}
+
+projectsGrid?.addEventListener('click', event => {
+  const tile = event.target.closest('[data-project]');
+  if (tile) openLightbox(Number(tile.dataset.project));
+});
+lightbox?.querySelector('[data-lightbox-prev]')?.addEventListener('click', () => showProject(lbIndex - 1));
+lightbox?.querySelector('[data-lightbox-next]')?.addEventListener('click', () => showProject(lbIndex + 1));
+lightbox?.querySelector('[data-lightbox-close]')?.addEventListener('click', () => lightbox.close());
+lightbox?.addEventListener('close', () => {
+  document.body.classList.remove('lightbox-open');
+  projectsGrid?.querySelectorAll('[data-project]')[lbIndex]?.focus({ preventScroll: true });
+});
+lightbox?.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
+lightbox?.addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight') showProject(lbIndex + 1);
+  if (event.key === 'ArrowLeft') showProject(lbIndex - 1);
+});
+let lbTouch = 0;
+lightbox?.addEventListener('touchstart', event => { lbTouch = event.changedTouches[0].screenX; }, { passive: true });
+lightbox?.addEventListener('touchend', event => {
+  const delta = event.changedTouches[0].screenX - lbTouch;
+  if (Math.abs(delta) > 45) showProject(lbIndex + (delta < 0 ? 1 : -1));
 }, { passive: true });
 
-const carousel = document.querySelector('[data-carousel]');
-let carouselTimer;
-const startCarousel = () => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  clearInterval(carouselTimer);
-  carouselTimer = setInterval(() => moveCarousel(1), 5600);
-};
-const pauseCarousel = () => clearInterval(carouselTimer);
-carousel?.addEventListener('mouseenter', pauseCarousel);
-carousel?.addEventListener('mouseleave', startCarousel);
-carousel?.addEventListener('focusin', pauseCarousel);
-carousel?.addEventListener('focusout', startCarousel);
+renderProjects();
 
-renderCarousel();
-startCarousel();
+// Service links can preselect the matching option in the quote form.
+const serviceSelect = document.querySelector('[data-service-select]');
+document.querySelectorAll('[data-service-pick]').forEach(link => link.addEventListener('click', () => {
+  if (serviceSelect) serviceSelect.value = link.dataset.servicePick;
+}));
 
 const heroSlides = [...document.querySelectorAll('[data-hero-slide]')];
 let heroIndex = 0;
