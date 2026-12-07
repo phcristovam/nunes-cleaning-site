@@ -156,10 +156,20 @@ const form = document.querySelector('[data-quote-form]');
 const status = document.querySelector('[data-form-status]');
 const formPreviewNote = document.querySelector('[data-form-preview-note]');
 const quoteSubmitButton = document.querySelector('[data-quote-submit]');
+const quoteSuccess = document.querySelector('[data-quote-success]');
 const turnstileSlot = document.querySelector('[data-turnstile-widget]');
 const leadConfig = window.NUNES_LEAD_CONFIG || {};
+const pageOpenedAt = Date.now();
 let turnstileWidgetId = null;
 let turnstileToken = '';
+
+// Primary path: Google Apps Script web app (leads go to a Google Sheet + email alert).
+// Fallback path kept for later: Cloudflare Worker + Turnstile (see cloudflare/worker/README.md).
+const appsScriptUrl = String(leadConfig.appsScriptUrl || '').trim();
+const workerUrl = String(leadConfig.workerUrl || '').replace(/\/$/u, '');
+const workerEndpoint = workerUrl ? (workerUrl.endsWith('/submit') ? workerUrl : `${workerUrl}/submit`) : '';
+const useWorker = !appsScriptUrl && Boolean(workerEndpoint && leadConfig.turnstileSiteKey);
+const liveLeadFormEnabled = Boolean(appsScriptUrl) || useWorker;
 
 function setupTurnstile() {
   if (!turnstileSlot || !leadConfig.turnstileSiteKey) return;
@@ -173,28 +183,32 @@ function setupTurnstile() {
       'error-callback': () => { turnstileToken = ''; },
     });
   };
-  if (window.turnstile) {
-    renderWidget();
-    return;
-  }
+  if (window.turnstile) { renderWidget(); return; }
   const turnstileScript = document.createElement('script');
   turnstileScript.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
   turnstileScript.async = true;
   turnstileScript.defer = true;
   turnstileScript.onload = renderWidget;
-  turnstileScript.onerror = () => {
-    if (status) status.textContent = 'The security check could not load. Please try again later.';
-  };
+  turnstileScript.onerror = () => { if (status) status.textContent = 'The security check could not load. Please try again later.'; };
   document.head.appendChild(turnstileScript);
 }
 
-const workerUrl = String(leadConfig.workerUrl || '').replace(/\/$/u, '');
-const leadEndpoint = workerUrl ? (workerUrl.endsWith('/submit') ? workerUrl : `${workerUrl}/submit`) : '';
-const liveLeadFormEnabled = Boolean(leadEndpoint && leadConfig.turnstileSiteKey);
 if (liveLeadFormEnabled) {
-  if (formPreviewNote) formPreviewNote.textContent = 'Your request will be sent securely to the Nunes team.';
+  if (formPreviewNote) formPreviewNote.hidden = true;
   if (quoteSubmitButton?.firstChild) quoteSubmitButton.firstChild.textContent = 'Send request ';
-  setupTurnstile();
+  if (useWorker) setupTurnstile();
+}
+
+async function postLead(payload, signal) {
+  if (appsScriptUrl) {
+    // text/plain keeps this a "simple" request, so no CORS preflight is needed.
+    const response = await fetch(appsScriptUrl, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), signal });
+    const result = await response.json().catch(() => ({}));
+    return { ok: response.ok && result.received === true, invalid: result.error === 'invalid_lead', result };
+  }
+  const response = await fetch(workerEndpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...payload, turnstileToken }), signal });
+  const result = await response.json().catch(() => ({}));
+  return { ok: response.ok && result.received === true, invalid: response.status === 400, result };
 }
 
 form?.addEventListener('submit', async event => {
@@ -204,7 +218,7 @@ form?.addEventListener('submit', async event => {
     status.textContent = 'Preview only. This request was not sent because the secure form service is not connected yet.';
     return;
   }
-  if (!turnstileToken) {
+  if (useWorker && !turnstileToken) {
     status.textContent = 'Complete the security check before sending your request.';
     return;
   }
@@ -215,36 +229,44 @@ form?.addEventListener('submit', async event => {
   }
   status.textContent = 'Sending your request…';
   const payload = Object.fromEntries(new FormData(form).entries());
-  payload.turnstileToken = turnstileToken;
+  payload.elapsedMs = Date.now() - pageOpenedAt;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), 20000);
   try {
-    const response = await fetch(leadEndpoint, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || result.received !== true) {
-      status.textContent = response.status === 400
-        ? 'The security check or form details could not be verified. Please try again.'
-        : 'We could not send your request right now. Please try again later.';
+    const sent = await postLead(payload, controller.signal);
+    if (!sent.ok) {
+      status.textContent = sent.invalid
+        ? 'Please check your name, email and service, then try again.'
+        : 'We could not send your request right now. Please try again, or call or WhatsApp us below.';
       return;
     }
     form.reset();
-    status.textContent = result.emailSent === false
-      ? 'Your request was received, but the email notification was delayed. Please contact Nunes if you need a quick response.'
-      : 'Thanks. Your request was received, and the Nunes team will follow up soon.';
+    status.textContent = '';
+    if (quoteSuccess) {
+      form.hidden = true;
+      quoteSuccess.hidden = false;
+      quoteSuccess.focus();
+    } else {
+      status.textContent = 'Thanks. Your request was received, and the Nunes team will follow up soon.';
+    }
   } catch {
-    status.textContent = 'Connection issue. Your request was not confirmed; please try again.';
+    status.textContent = 'Connection issue. Your request was not confirmed; please try again, or call or WhatsApp us below.';
   } finally {
     clearTimeout(timeout);
-    turnstileToken = '';
-    if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+    if (useWorker) {
+      turnstileToken = '';
+      if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+    }
     if (quoteSubmitButton) {
       quoteSubmitButton.disabled = false;
       quoteSubmitButton.removeAttribute('aria-busy');
     }
   }
+});
+
+document.querySelector('[data-quote-again]')?.addEventListener('click', () => {
+  if (!form || !quoteSuccess) return;
+  quoteSuccess.hidden = true;
+  form.hidden = false;
+  form.querySelector('input')?.focus();
 });

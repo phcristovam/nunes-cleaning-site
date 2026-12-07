@@ -243,6 +243,11 @@ body.lightbox-open { overflow: hidden; }
 .light-button { justify-self: start; margin-top: 2px; background: #fff; color: var(--ink); box-shadow: none; }
 .light-button:hover { background: #ffe8f2; color: var(--pink-deep); }
 .form-status { min-height: 20px; margin: 0; color: #ffb5d4; font-size: 12px; }
+[hidden] { display: none !important; }
+.quote-success { display: grid; align-content: center; justify-items: start; gap: 12px; min-height: 280px; padding: 32px; border: 1px solid rgba(255,255,255,.16); border-radius: 16px; background: #2a272c; outline: none; }
+.quote-success h3 { margin: 0; font-size: clamp(26px, 2.6vw, 34px); font-weight: 600; letter-spacing: -.03em; }
+.quote-success p { max-width: 420px; margin: 0 0 8px; color: #d1cbd1; font-size: 15px; line-height: 1.65; }
+.quote-success .quiet-link { padding: 0 0 4px; border: 0; border-bottom: 1px solid #fff; background: none; color: #fff; }
 .quote-contact { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 28px; border-top: 1px solid rgba(255,255,255,.16); }
 .quote-contact p { display: grid; gap: 4px; margin: 0; }
 .quote-contact strong { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
