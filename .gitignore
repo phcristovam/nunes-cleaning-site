@@ -19,3 +19,7 @@ build/
 node_modules/
 cloudflare/worker/.dev.vars
 cloudflare/worker/.wrangler/
+
+# Apps Script local deploy files
+google-apps-script/Config.js
+google-apps-script/.clasp.json

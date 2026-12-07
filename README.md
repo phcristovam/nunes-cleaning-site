@@ -12,7 +12,11 @@ Open `http://127.0.0.1:4173/`.
 
 ## Deployment
 
-This site is static and is published through GitHub Pages. A Cloudflare Worker + D1 + Resend endpoint is prepared under `cloudflare/worker/`; it is not deployed or configured yet. Until the D1 database, Turnstile, Resend sender, and client recipient email are configured and tested, the quote form remains preview-only and does not send requests.
+This site is static and is published through GitHub Pages from the `gh-pages` branch (push `main` to both `main` and `gh-pages`).
+
+## Quote form and leads
+
+The quote form is live. Requests go to a Google Apps Script web app that saves each lead in a Google Sheet and emails the client. Setup, maintenance and redeploy steps are in [`google-apps-script/README.md`](google-apps-script/README.md). A Cloudflare Worker alternative (D1 + Resend + Turnstile) remains under `cloudflare/worker/` as a fallback for when the business has its own domain; the site only uses it if `appsScriptUrl` is empty in `backend-config.js`.
 
 ## Page structure
 

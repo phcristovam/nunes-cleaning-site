@@ -5,8 +5,12 @@
  * Deployed as a Web app (Execute as: Me, Who has access: Anyone).
  * Each valid quote request becomes a row in the "Leads" tab and an email to the owner.
  *
- * Optional Script Properties (Project Settings > Script properties):
- *   NOTIFY_EMAIL  comma-separated recipients (default: the account that owns the script)
+ * Who gets the email alert, in order of priority:
+ *   1. Script Property NOTIFY_EMAIL (Project Settings > Script properties), comma-separated
+ *   2. NOTIFY_EMAIL_DEFAULT from Config.js (not committed; see Config.example.js)
+ *   3. The account that owns the script
+ * The first time the owner opens the /exec URL, the sheet is formatted and shared
+ * (as editor) with the alert recipients.
  */
 
 var LEADS_SHEET = 'Leads';
@@ -86,8 +90,9 @@ function formatSheet_(sheet) {
 
 /** Run once from the editor: prepares the sheet and remembers its id. */
 function setup() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = spreadsheet_();
   ss.setSpreadsheetTimeZone('America/New_York');
+  ss.setSpreadsheetLocale('en_US');
   PropertiesService.getScriptProperties().setProperty('SPREADSHEET_ID', ss.getId());
   var sheet = ss.getSheetByName(LEADS_SHEET);
   if (!sheet) {
@@ -95,12 +100,18 @@ function setup() {
     sheet = first.getLastRow() === 0 ? first.setName(LEADS_SHEET) : ss.insertSheet(LEADS_SHEET, 0);
   }
   formatSheet_(sheet);
+  notifyEmails_().split(',').forEach(function (email) {
+    email = email.trim();
+    if (email && email !== Session.getEffectiveUser().getEmail()) ss.addEditor(email);
+  });
+  PropertiesService.getScriptProperties().setProperty('SETUP_DONE', new Date().toISOString());
   return 'Ready: ' + ss.getUrl();
 }
 
 function notifyEmails_() {
   var configured = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
-  return configured || Session.getEffectiveUser().getEmail();
+  var fallback = typeof NOTIFY_EMAIL_DEFAULT === 'string' ? NOTIFY_EMAIL_DEFAULT : '';
+  return configured || fallback || Session.getEffectiveUser().getEmail();
 }
 
 function sendAlert_(lead, sheetUrl) {
@@ -123,7 +134,28 @@ function sendAlert_(lead, sheetUrl) {
   MailApp.sendEmail({ to: notifyEmails_(), replyTo: lead.email, name: 'Nunes Website', subject: subject, body: text, htmlBody: html });
 }
 
+// One-time fixes for sheets created by an earlier version of this script.
+function migrate_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('MIGRATION') === '2') return;
+  var ss = spreadsheet_();
+  ss.setSpreadsheetLocale('en_US');
+  leadsSheet_().getRange('A2:A').setNumberFormat('mmm d, yyyy h:mm am/pm');
+  props.setProperty('MIGRATION', '2');
+}
+
 function doGet() {
+  var props = PropertiesService.getScriptProperties();
+  try { migrate_(); } catch (err) { console.error('Migration failed: ' + err); }
+  if (!props.getProperty('SETUP_DONE')) {
+    try {
+      setup();
+    } catch (err) {
+      console.error('Setup failed: ' + err);
+      return json_({ ok: false, setup: 'failed' });
+    }
+    return json_({ ok: true, setup: 'done', sheet: spreadsheet_().getUrl() });
+  }
   return json_({ ok: true, service: 'nunes-lead-intake' });
 }
 
