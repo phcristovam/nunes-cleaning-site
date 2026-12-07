@@ -82,9 +82,9 @@ h1 em, h2 em { color: var(--pink); font-family: 'Playfair Display', Georgia, ser
 .hero-band-content .button:hover { background: #fff0f7; }
 
 .marquee-band { overflow: hidden; padding: 18px 0; background: var(--pink); color: #fff; }
-.marquee-track { display: flex; width: max-content; align-items: center; gap: 28px; white-space: nowrap; animation: marquee 60s linear infinite; }
-.marquee-track span { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.marquee-pill { display: block; width: 66px; height: 44px; flex-shrink: 0; border: 2px solid rgba(255,255,255,.5); border-radius: 999px; object-fit: cover; }
+.marquee-track { display: flex; width: max-content; align-items: center; gap: 28px; white-space: nowrap; animation: marquee 28s linear infinite; }
+.marquee-track span { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.marquee-track b { color: #ffd6e8; font-size: 15px; font-weight: 400; }
 .marquee-band:hover .marquee-track { animation-play-state: paused; }
 
 .section { padding: 132px 0; }
@@ -281,7 +281,7 @@ body.lightbox-open { overflow: hidden; }
 .delay-2 { transition-delay: .2s; }
 .delay-3 { transition-delay: .3s; }
 
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-25%); } }
 @keyframes heroFloat { 0%, 100% { transform: rotate(2deg) translateY(0); } 50% { transform: rotate(1deg) translateY(-8px); } }
 @keyframes orbitPulse { 0%, 100% { opacity: .34; transform: rotate(-25deg) scale(1); } 50% { opacity: .68; transform: rotate(-20deg) scale(1.035); } }
 @keyframes softPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(210,10,108,0); } 50% { box-shadow: 0 0 0 7px rgba(210,10,108,.06); } }
@@ -289,7 +289,7 @@ body.lightbox-open { overflow: hidden; }
 /* Compact rhythm: keeps the page editorial without oversized gaps */
 .hero { padding: 0; }
 .hero-lede { margin-bottom: 22px; }
-.marquee-band { padding: 14px 0; }
+.marquee-band { padding: 12px 0; }
 .section { padding: 68px 0; }
 .intro-grid { gap: 48px; }
 .values-grid { margin-top: 44px; gap: 14px; }
@@ -391,7 +391,6 @@ body.lightbox-open { overflow: hidden; }
   .project-slide-media { border-radius: 12px; }
   .scope-room { grid-template-columns: 96px minmax(0, 1fr); gap: 16px; }
   .scope-room img { width: 96px; height: 72px; border-radius: 10px; }
-  .marquee-pill { width: 54px; height: 36px; }
   .lightbox-pair { grid-template-columns: 1fr; gap: 8px; }
   .lightbox-pair img { max-height: calc((100dvh - 200px) / 2); }
   .lightbox-caption strong { font-size: 17px; }
