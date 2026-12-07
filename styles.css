@@ -243,6 +243,19 @@ body.lightbox-open { overflow: hidden; }
 .light-button { justify-self: start; margin-top: 2px; background: #fff; color: var(--ink); box-shadow: none; }
 .light-button:hover { background: #ffe8f2; color: var(--pink-deep); }
 .form-status { min-height: 20px; margin: 0; color: #ffb5d4; font-size: 12px; }
+.quote-contact { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 28px; border-top: 1px solid rgba(255,255,255,.16); }
+.quote-contact p { display: grid; gap: 4px; margin: 0; }
+.quote-contact strong { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.quote-contact span { color: #d1cbd1; font-size: 14px; }
+.quote-contact-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.contact-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 22px; border: 1px solid transparent; border-radius: 100px; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; transition: transform .25s var(--ease), background .25s ease, border-color .25s ease; }
+.contact-button svg { width: 20px; height: 20px; flex-shrink: 0; }
+.contact-button:hover { transform: translateY(-2px); }
+.contact-button:active { transform: translateY(0) scale(.98); }
+.contact-whatsapp { background: #25d366; color: #0b2a16; }
+.contact-whatsapp:hover { background: #3ee07a; }
+.contact-phone { border-color: rgba(255,255,255,.4); color: #fff; }
+.contact-phone:hover { border-color: #fff; background: rgba(255,255,255,.08); }
 .form-honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
 .turnstile-slot:not([hidden]) { min-height: 65px; }
 
@@ -349,6 +362,9 @@ body.lightbox-open { overflow: hidden; }
   .quote-section { padding: 18px 0 52px; }
   .quote-card { gap: 28px; padding: 30px 22px; border-radius: 18px; }
   .quote-form-row { grid-template-columns: 1fr; gap: 17px; }
+  .quote-contact { align-items: stretch; flex-direction: column; gap: 18px; padding-top: 24px; }
+  .quote-contact-actions { flex-direction: column; }
+  .contact-button { width: 100%; }
   .footer-grid { grid-template-columns: 1fr; gap: 28px; padding-bottom: 35px; }
   .footer-links { justify-items: start; }
   .footer-bottom { align-items: flex-start; flex-direction: column; gap: 7px; }
