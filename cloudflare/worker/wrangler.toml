@@ -11,5 +11,5 @@ database_id = "SET_AFTER_D1_CREATE"
 migrations_dir = "migrations"
 
 [vars]
-ALLOWED_ORIGINS = "https://phcristovam.github.io"
-TURNSTILE_HOSTNAMES = "phcristovam.github.io"
+ALLOWED_ORIGINS = "https://nunescleaning.com,https://www.nunescleaning.com"
+TURNSTILE_HOSTNAMES = "nunescleaning.com,www.nunescleaning.com"

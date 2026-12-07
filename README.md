@@ -12,7 +12,7 @@ Open `http://127.0.0.1:4173/`.
 
 ## Deployment
 
-This site is static and is published through GitHub Pages from the `gh-pages` branch (push `main` to both `main` and `gh-pages`).
+This site is static and is published through GitHub Pages from the `gh-pages` branch (push `main` to both `main` and `gh-pages`) at **https://nunescleaning.com** (domain at GoDaddy: four `A` records for `@` pointing to GitHub Pages, `www` as a CNAME). Keep the `CNAME` file in `main`; without it a push to `gh-pages` drops the custom domain.
 
 ## Quote form and leads
 
