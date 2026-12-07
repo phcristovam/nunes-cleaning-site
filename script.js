@@ -16,37 +16,61 @@ const results = [
 ];
 const photo = (id, side) => `assets/results/${id}-${side}.jpg`;
 
-// Recent projects: gallery of "after" photos; each opens a before/after lightbox.
+// Recent projects: auto-advancing slider of "after" photos; each opens a before/after lightbox.
 const projectsGrid = document.querySelector('[data-projects]');
-const moreButton = document.querySelector('[data-projects-more]');
-const smallScreen = window.matchMedia('(max-width: 640px)');
-const initialCount = () => (smallScreen.matches ? 6 : 9);
-let projectsExpanded = false;
+const slider = document.querySelector('[data-slider]');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function renderProjects() {
   if (!projectsGrid) return;
   projectsGrid.innerHTML = results.map((item, index) => `
-    <button type="button" class="project-tile" data-project="${index}" aria-label="${item.title}: view before and after">
-      <img src="${photo(item.id, 'after')}" alt="After cleaning: ${item.title}" loading="lazy" width="1200" height="850">
-      <span class="project-tile-info" aria-hidden="true"><strong>${item.title}</strong><small>Before &amp; after ↗</small></span>
+    <button type="button" class="project-slide" data-project="${index}" aria-label="${item.title}: view before and after">
+      <span class="project-slide-media"><img src="${photo(item.id, 'after')}" alt="After cleaning: ${item.title}" loading="${index < 4 ? 'eager' : 'lazy'}" width="1200" height="850"></span>
+      <span class="project-slide-caption"><strong>${item.title}</strong><small>Before &amp; after <span aria-hidden="true">↗</span></small></span>
     </button>`).join('');
-  applyProjectLimit();
 }
 
-function applyProjectLimit() {
+const slideStep = () => {
+  const first = projectsGrid?.querySelector('.project-slide');
+  if (!first) return 0;
+  return first.getBoundingClientRect().width + parseFloat(getComputedStyle(projectsGrid).columnGap || '0');
+};
+const atEnd = () => projectsGrid.scrollLeft + projectsGrid.clientWidth >= projectsGrid.scrollWidth - 8;
+function slide(direction) {
   if (!projectsGrid) return;
-  const limit = projectsExpanded ? results.length : initialCount();
-  projectsGrid.querySelectorAll('[data-project]').forEach((tile, index) => { tile.hidden = index >= limit; });
-  if (moreButton) moreButton.parentElement.hidden = projectsExpanded || limit >= results.length;
+  const behavior = reduceMotion.matches ? 'auto' : 'smooth';
+  if (direction > 0 && atEnd()) projectsGrid.scrollTo({ left: 0, behavior });
+  else if (direction < 0 && projectsGrid.scrollLeft <= 4) projectsGrid.scrollTo({ left: projectsGrid.scrollWidth, behavior });
+  else projectsGrid.scrollBy({ left: direction * slideStep(), behavior });
 }
+document.querySelector('[data-slider-prev]')?.addEventListener('click', () => { slide(-1); holdAutoplay(); });
+document.querySelector('[data-slider-next]')?.addEventListener('click', () => { slide(1); holdAutoplay(); });
 
-moreButton?.addEventListener('click', () => {
-  const firstNew = initialCount();
-  projectsExpanded = true;
-  applyProjectLimit();
-  projectsGrid.querySelectorAll('[data-project]')[firstNew]?.focus({ preventScroll: true });
+// Autoplay only while the slider is on screen and nobody is interacting with it.
+let autoplayTimer = null;
+let sliderVisible = false;
+let sliderHovered = false;
+let resumeAt = 0;
+const AUTOPLAY_MS = 3200;
+function holdAutoplay(ms = 6000) { resumeAt = Date.now() + ms; }
+function autoplayTick() {
+  if (!sliderVisible || sliderHovered || document.hidden || Date.now() < resumeAt || lightbox?.open) return;
+  if (slider?.contains(document.activeElement)) return;
+  slide(1);
+}
+function startAutoplay() {
+  if (reduceMotion.matches || autoplayTimer) return;
+  autoplayTimer = setInterval(autoplayTick, AUTOPLAY_MS);
+}
+slider?.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') sliderHovered = true; });
+slider?.addEventListener('pointerleave', () => { sliderHovered = false; });
+['pointerdown', 'wheel', 'touchstart'].forEach(type => projectsGrid?.addEventListener(type, () => holdAutoplay(), { passive: true }));
+if (slider && 'IntersectionObserver' in window) {
+  new IntersectionObserver(entries => { sliderVisible = entries[0].isIntersecting; }, { threshold: 0.35 }).observe(slider);
+}
+reduceMotion.addEventListener?.('change', () => {
+  if (reduceMotion.matches) { clearInterval(autoplayTimer); autoplayTimer = null; } else startAutoplay();
 });
-smallScreen.addEventListener('change', applyProjectLimit);
 
 const lightbox = document.querySelector('[data-lightbox]');
 const lbBefore = lightbox?.querySelector('[data-lightbox-before]');
@@ -84,6 +108,7 @@ lightbox?.querySelector('[data-lightbox-close]')?.addEventListener('click', () =
 lightbox?.addEventListener('close', () => {
   document.body.classList.remove('lightbox-open');
   projectsGrid?.querySelectorAll('[data-project]')[lbIndex]?.focus({ preventScroll: true });
+  holdAutoplay();
 });
 lightbox?.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
 lightbox?.addEventListener('keydown', event => {
@@ -98,6 +123,7 @@ lightbox?.addEventListener('touchend', event => {
 }, { passive: true });
 
 renderProjects();
+startAutoplay();
 
 // Service links can preselect the matching option in the quote form.
 const serviceSelect = document.querySelector('[data-service-select]');
