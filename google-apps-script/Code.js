@@ -21,6 +21,7 @@ var MAX_LENGTH = { name: 120, email: 254, phone: 32, city: 120 };
 var MIN_FILL_MS = 2500;          // faster than this looks automated
 var DUPLICATE_WINDOW_S = 120;    // same email again within 2 minutes is ignored
 var MAX_ALERTS_PER_HOUR = 30;    // protects the daily Gmail sending quota
+var DATE_FORMAT = 'mmm d, yyyy h:mm am/pm';
 
 function json_(body) {
   return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
@@ -83,7 +84,7 @@ function formatSheet_(sheet) {
   sheet.setFrozenRows(1);
   var widths = [150, 170, 220, 140, 130, 150, 110, 260, 110];
   for (var i = 0; i < widths.length; i++) sheet.setColumnWidth(i + 1, widths[i]);
-  sheet.getRange('A2:A').setNumberFormat('mmm d, yyyy h:mm am/pm');
+  sheet.getRange('A2:A').setNumberFormat(DATE_FORMAT);
   var rule = SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(false).build();
   sheet.getRange('G2:G').setDataValidation(rule);
 }
@@ -137,11 +138,11 @@ function sendAlert_(lead, sheetUrl) {
 // One-time fixes for sheets created by an earlier version of this script.
 function migrate_() {
   var props = PropertiesService.getScriptProperties();
-  if (props.getProperty('MIGRATION') === '2') return;
+  if (props.getProperty('MIGRATION') === '3') return;
   var ss = spreadsheet_();
   ss.setSpreadsheetLocale('en_US');
-  leadsSheet_().getRange('A2:A').setNumberFormat('mmm d, yyyy h:mm am/pm');
-  props.setProperty('MIGRATION', '2');
+  leadsSheet_().getRange('A2:A').setNumberFormat(DATE_FORMAT);
+  props.setProperty('MIGRATION', '3');
 }
 
 function doGet() {
@@ -188,6 +189,7 @@ function doPost(e) {
     sheet = leadsSheet_();
     sheet.appendRow([new Date(), cell_(lead.name), cell_(lead.email), cell_(lead.phone), cell_(lead.city), lead.service, 'New', '', 'Pending']);
     row = sheet.getLastRow();
+    sheet.getRange(row, 1).setNumberFormat(DATE_FORMAT); // appendRow resets the date format
   } catch (err) {
     console.error('Lead storage failed: ' + err);
     return json_({ received: false, error: 'request_not_saved' });

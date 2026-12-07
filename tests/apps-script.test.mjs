@@ -13,7 +13,7 @@ function harness({ mailThrows = false } = {}) {
   const sheet = {
     appendRow: row => rows.push(row),
     getLastRow: () => rows.length + 1,
-    getRange: (r, c) => ({ setValue: v => { cells[`${r},${c}`] = v; } }),
+    getRange: (r, c) => ({ setValue: v => { cells[`${r},${c}`] = v; }, setNumberFormat: () => {} }),
     getParent: () => ({ getUrl: () => 'https://docs.google.com/spreadsheets/d/test' }),
   };
   const ctx = {
