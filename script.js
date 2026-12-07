@@ -16,61 +16,125 @@ const results = [
 ];
 const photo = (id, side) => `assets/results/${id}-${side}.jpg`;
 
-// Recent projects: auto-advancing slider of "after" photos; each opens a before/after lightbox.
+// Recent projects: endless, slowly drifting strip of "after" photos (real client work).
+// Each photo opens a before/after lightbox. The strip is drawn twice so it can loop seamlessly.
 const projectsGrid = document.querySelector('[data-projects]');
 const slider = document.querySelector('[data-slider]');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+function slideMarkup(item, index, clone) {
+  const hidden = clone ? ' aria-hidden="true" tabindex="-1"' : '';
+  const label = clone ? '' : ` aria-label="${item.title}: view before and after"`;
+  return `
+    <button type="button" class="project-slide" data-project="${index}"${hidden}${label}>
+      <span class="project-slide-media"><img src="${photo(item.id, 'after')}" alt="${clone ? '' : `After cleaning: ${item.title}`}" loading="${index < 4 && !clone ? 'eager' : 'lazy'}" width="1200" height="850" draggable="false"></span>
+      <span class="project-slide-caption"><strong>${item.title}</strong><small>Before &amp; after <span aria-hidden="true">↗</span></small></span>
+    </button>`;
+}
+
 function renderProjects() {
   if (!projectsGrid) return;
-  projectsGrid.innerHTML = results.map((item, index) => `
-    <button type="button" class="project-slide" data-project="${index}" aria-label="${item.title}: view before and after">
-      <span class="project-slide-media"><img src="${photo(item.id, 'after')}" alt="After cleaning: ${item.title}" loading="${index < 4 ? 'eager' : 'lazy'}" width="1200" height="850"></span>
-      <span class="project-slide-caption"><strong>${item.title}</strong><small>Before &amp; after <span aria-hidden="true">↗</span></small></span>
-    </button>`).join('');
+  projectsGrid.innerHTML = results.map((item, i) => slideMarkup(item, i, false)).join('')
+    + results.map((item, i) => slideMarkup(item, i, true)).join('');
 }
 
-const slideStep = () => {
-  const first = projectsGrid?.querySelector('.project-slide');
-  if (!first) return 0;
-  return first.getBoundingClientRect().width + parseFloat(getComputedStyle(projectsGrid).columnGap || '0');
+const drift = {
+  offset: 0,          // px the strip has moved left
+  speed: 0,           // current px/s (eases toward target)
+  baseSpeed: () => (window.innerWidth < 641 ? 22 : 30),
+  visible: false,
+  hovered: false,
+  focused: false,
+  dragging: false,
+  nudge: null,        // { from, to, start, duration } for arrow clicks
+  last: 0,
 };
-const atEnd = () => projectsGrid.scrollLeft + projectsGrid.clientWidth >= projectsGrid.scrollWidth - 8;
-function slide(direction) {
-  if (!projectsGrid) return;
-  const behavior = reduceMotion.matches ? 'auto' : 'smooth';
-  if (direction > 0 && atEnd()) projectsGrid.scrollTo({ left: 0, behavior });
-  else if (direction < 0 && projectsGrid.scrollLeft <= 4) projectsGrid.scrollTo({ left: projectsGrid.scrollWidth, behavior });
-  else projectsGrid.scrollBy({ left: direction * slideStep(), behavior });
-}
-document.querySelector('[data-slider-prev]')?.addEventListener('click', () => { slide(-1); holdAutoplay(); });
-document.querySelector('[data-slider-next]')?.addEventListener('click', () => { slide(1); holdAutoplay(); });
+const setWidth = () => {
+  const slides = projectsGrid?.children;
+  if (!slides || slides.length < results.length * 2) return 0;
+  return slides[results.length].offsetLeft - slides[0].offsetLeft;
+};
+const wrap = value => { const w = setWidth(); return w ? ((value % w) + w) % w : value; };
+const step = () => {
+  const first = projectsGrid?.querySelector('.project-slide');
+  return first ? first.getBoundingClientRect().width + parseFloat(getComputedStyle(projectsGrid).columnGap || '16') : 0;
+};
+function paint() { if (projectsGrid) projectsGrid.style.transform = `translate3d(${-drift.offset}px, 0, 0)`; }
 
-// Autoplay only while the slider is on screen and nobody is interacting with it.
-let autoplayTimer = null;
-let sliderVisible = false;
-let sliderHovered = false;
-let resumeAt = 0;
-const AUTOPLAY_MS = 3200;
-function holdAutoplay(ms = 6000) { resumeAt = Date.now() + ms; }
-function autoplayTick() {
-  if (!sliderVisible || sliderHovered || document.hidden || Date.now() < resumeAt || lightbox?.open) return;
-  if (slider?.contains(document.activeElement)) return;
-  slide(1);
+function frame(now) {
+  const dt = Math.min(0.05, (now - (drift.last || now)) / 1000);
+  drift.last = now;
+  if (drift.nudge) {
+    const t = Math.min(1, (now - drift.nudge.start) / drift.nudge.duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    drift.offset = drift.nudge.from + (drift.nudge.to - drift.nudge.from) * eased;
+    if (t >= 1) { drift.offset = wrap(drift.offset); drift.nudge = null; }
+  } else if (!drift.dragging) {
+    const paused = reduceMotion.matches || !drift.visible || drift.hovered || drift.focused || document.hidden || lightbox?.open;
+    const target = paused ? 0 : drift.baseSpeed();
+    drift.speed += (target - drift.speed) * Math.min(1, dt * 2.5);   // gentle ease in and out
+    if (Math.abs(drift.speed) < 0.05 && target === 0) drift.speed = 0;
+    drift.offset = wrap(drift.offset + drift.speed * dt);
+  }
+  paint();
+  requestAnimationFrame(frame);
 }
-function startAutoplay() {
-  if (reduceMotion.matches || autoplayTimer) return;
-  autoplayTimer = setInterval(autoplayTick, AUTOPLAY_MS);
+
+function nudge(direction) {
+  const from = drift.nudge ? drift.nudge.to : drift.offset;
+  drift.nudge = { from, to: from + direction * step(), start: performance.now(), duration: reduceMotion.matches ? 1 : 650 };
 }
-slider?.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') sliderHovered = true; });
-slider?.addEventListener('pointerleave', () => { sliderHovered = false; });
-['pointerdown', 'wheel', 'touchstart'].forEach(type => projectsGrid?.addEventListener(type, () => holdAutoplay(), { passive: true }));
-if (slider && 'IntersectionObserver' in window) {
-  new IntersectionObserver(entries => { sliderVisible = entries[0].isIntersecting; }, { threshold: 0.35 }).observe(slider);
-}
-reduceMotion.addEventListener?.('change', () => {
-  if (reduceMotion.matches) { clearInterval(autoplayTimer); autoplayTimer = null; } else startAutoplay();
+document.querySelector('[data-slider-prev]')?.addEventListener('click', () => nudge(-1));
+document.querySelector('[data-slider-next]')?.addEventListener('click', () => nudge(1));
+
+// Drag / swipe with the pointer; a real drag must not open the lightbox.
+let dragStartX = 0;
+let dragStartOffset = 0;
+let dragMoved = false;
+projectsGrid?.addEventListener('pointerdown', event => {
+  if (event.button !== 0) return;
+  drift.dragging = true; drift.nudge = null; dragMoved = false;
+  dragStartX = event.clientX; dragStartOffset = drift.offset;
 });
+window.addEventListener('pointermove', event => {
+  if (!drift.dragging) return;
+  const dx = event.clientX - dragStartX;
+  if (Math.abs(dx) > 6 && !dragMoved) { dragMoved = true; projectsGrid.setPointerCapture?.(event.pointerId); projectsGrid.classList.add('is-dragging'); }
+  if (dragMoved) drift.offset = wrap(dragStartOffset - dx);
+});
+const endDrag = () => { if (!drift.dragging) return; drift.dragging = false; projectsGrid?.classList.remove('is-dragging'); };
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+projectsGrid?.addEventListener('click', event => { if (dragMoved) { event.stopPropagation(); event.preventDefault(); dragMoved = false; } }, true);
+projectsGrid?.addEventListener('wheel', event => {
+  if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+  event.preventDefault(); drift.nudge = null; drift.offset = wrap(drift.offset + event.deltaX);
+}, { passive: false });
+
+slider?.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') drift.hovered = true; });
+slider?.addEventListener('pointerleave', () => { drift.hovered = false; });
+// Keyboard: bring the focused photo into view and hold the strip still.
+projectsGrid?.addEventListener('focusin', event => {
+  const slideEl = event.target.closest('.project-slide');
+  if (!slideEl || !slideEl.matches(':focus-visible')) return;   // mouse clicks do not pause the strip
+  drift.focused = true;
+  if (slider) slider.scrollLeft = 0;
+  const box = slideEl.getBoundingClientRect();
+  const view = slider.getBoundingClientRect();
+  if (box.left < view.left || box.right > view.right) {
+    drift.nudge = null;
+    drift.offset = wrap(drift.offset + box.left - view.left - parseFloat(getComputedStyle(projectsGrid).paddingLeft || '0'));
+  }
+});
+projectsGrid?.addEventListener('focusout', event => { if (!projectsGrid.contains(event.relatedTarget)) drift.focused = false; });
+projectsGrid?.addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight') { event.preventDefault(); nudge(1); }
+  if (event.key === 'ArrowLeft') { event.preventDefault(); nudge(-1); }
+});
+if (slider && 'IntersectionObserver' in window) {
+  new IntersectionObserver(entries => { drift.visible = entries[0].isIntersecting; }, { threshold: 0.1 }).observe(slider);
+} else drift.visible = true;
+function startDrift() { requestAnimationFrame(frame); }
 
 const lightbox = document.querySelector('[data-lightbox]');
 const lbBefore = lightbox?.querySelector('[data-lightbox-before]');
@@ -107,8 +171,8 @@ lightbox?.querySelector('[data-lightbox-next]')?.addEventListener('click', () =>
 lightbox?.querySelector('[data-lightbox-close]')?.addEventListener('click', () => lightbox.close());
 lightbox?.addEventListener('close', () => {
   document.body.classList.remove('lightbox-open');
-  projectsGrid?.querySelectorAll('[data-project]')[lbIndex]?.focus({ preventScroll: true });
-  holdAutoplay();
+  // The dialog hands focus back to the photo; that should not keep the strip paused.
+  setTimeout(() => { drift.focused = false; }, 0);
 });
 lightbox?.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
 lightbox?.addEventListener('keydown', event => {
@@ -123,7 +187,7 @@ lightbox?.addEventListener('touchend', event => {
 }, { passive: true });
 
 renderProjects();
-startAutoplay();
+startDrift();
 
 // Service links can preselect the matching option in the quote form.
 const serviceSelect = document.querySelector('[data-service-select]');
