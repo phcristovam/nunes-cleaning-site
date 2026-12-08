@@ -263,8 +263,8 @@ body.lightbox-open { overflow: hidden; }
 .contact-button svg { width: 20px; height: 20px; flex-shrink: 0; }
 .contact-button:hover { transform: translateY(-2px); }
 .contact-button:active { transform: translateY(0) scale(.98); }
-.contact-whatsapp { background: #25d366; color: #0b2a16; }
-.contact-whatsapp:hover { background: #3ee07a; }
+.contact-message { background: #fff; color: var(--ink); }
+.contact-message:hover { background: #ffe8f2; color: var(--pink-deep); }
 .contact-phone { border-color: rgba(255,255,255,.4); color: #fff; }
 .contact-phone:hover { border-color: #fff; background: rgba(255,255,255,.08); }
 .form-honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }

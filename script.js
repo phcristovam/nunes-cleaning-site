@@ -327,7 +327,7 @@ form?.addEventListener('submit', async event => {
     if (!sent.ok) {
       status.textContent = sent.invalid
         ? 'Please check your name, email and service, then try again.'
-        : 'We could not send your request right now. Please try again, or call or WhatsApp us below.';
+        : 'We could not send your request right now. Please try again, or call or text us below.';
       return;
     }
     form.reset();
@@ -340,7 +340,7 @@ form?.addEventListener('submit', async event => {
       status.textContent = 'Thanks. Your request was received, and the Nunes team will follow up soon.';
     }
   } catch {
-    status.textContent = 'Connection issue. Your request was not confirmed; please try again, or call or WhatsApp us below.';
+    status.textContent = 'Connection issue. Your request was not confirmed; please try again, or call or text us below.';
   } finally {
     clearTimeout(timeout);
     if (useWorker) {
