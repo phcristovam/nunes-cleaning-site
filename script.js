@@ -38,103 +38,108 @@ function renderProjects() {
     + results.map((item, i) => slideMarkup(item, i, true)).join('');
 }
 
-const drift = {
-  offset: 0,          // px the strip has moved left
-  speed: 0,           // current px/s (eases toward target)
-  baseSpeed: () => (window.innerWidth < 641 ? 22 : 30),
-  visible: false,
-  hovered: false,
-  focused: false,
-  dragging: false,
-  nudge: null,        // { from, to, start, duration } for arrow clicks
-  last: 0,
-};
-const setWidth = () => {
-  const slides = projectsGrid?.children;
-  if (!slides || slides.length < results.length * 2) return 0;
-  return slides[results.length].offsetLeft - slides[0].offsetLeft;
-};
-const wrap = value => { const w = setWidth(); return w ? ((value % w) + w) % w : value; };
-const step = () => {
-  const first = projectsGrid?.querySelector('.project-slide');
-  return first ? first.getBoundingClientRect().width + parseFloat(getComputedStyle(projectsGrid).columnGap || '16') : 0;
-};
-function paint() { if (projectsGrid) projectsGrid.style.transform = `translate3d(${-drift.offset}px, 0, 0)`; }
-
-function frame(now) {
-  const dt = Math.min(0.05, (now - (drift.last || now)) / 1000);
-  drift.last = now;
-  if (drift.nudge) {
-    const t = Math.min(1, (now - drift.nudge.start) / drift.nudge.duration);
-    const eased = 1 - Math.pow(1 - t, 3);
-    drift.offset = drift.nudge.from + (drift.nudge.to - drift.nudge.from) * eased;
-    if (t >= 1) { drift.offset = wrap(drift.offset); drift.nudge = null; }
-  } else if (!drift.dragging) {
-    const paused = reduceMotion.matches || !drift.visible || drift.hovered || drift.focused || document.hidden || lightbox?.open;
-    const target = paused ? 0 : drift.baseSpeed();
-    drift.speed += (target - drift.speed) * Math.min(1, dt * 2.5);   // gentle ease in and out
-    if (Math.abs(drift.speed) < 0.05 && target === 0) drift.speed = 0;
-    drift.offset = wrap(drift.offset + drift.speed * dt);
+// Endless, slowly drifting strip. `track` holds two identical sets of `count` items so the
+// loop is seamless; it never jumps back to the start. Eases to a stop on hover, keyboard
+// focus, or while `isPaused()` is true; arrows nudge one item; drag/swipe and trackpad work.
+function createDrift({ track, viewport, count, prev, next, speed, isPaused = () => false }) {
+  if (!track || !viewport) return { start() {}, release() {} };
+  const s = { offset: 0, speed: 0, visible: false, hovered: false, focused: false, dragging: false, nudge: null, last: 0 };
+  const setWidth = () => {
+    const items = track.children;
+    return items.length >= count * 2 ? items[count].offsetLeft - items[0].offsetLeft : 0;
+  };
+  const wrap = value => { const w = setWidth(); return w ? ((value % w) + w) % w : value; };
+  const step = () => {
+    const first = track.children[0];
+    return first ? first.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || '16') : 0;
+  };
+  const paint = () => { track.style.transform = `translate3d(${-s.offset}px, 0, 0)`; };
+  function frame(now) {
+    const dt = Math.min(0.05, (now - (s.last || now)) / 1000);
+    s.last = now;
+    if (s.nudge) {
+      const t = Math.min(1, (now - s.nudge.start) / s.nudge.duration);
+      s.offset = s.nudge.from + (s.nudge.to - s.nudge.from) * (1 - Math.pow(1 - t, 3));
+      if (t >= 1) { s.offset = wrap(s.offset); s.nudge = null; }
+    } else if (!s.dragging) {
+      const paused = reduceMotion.matches || !s.visible || s.hovered || s.focused || document.hidden || isPaused();
+      const target = paused ? 0 : speed();
+      s.speed += (target - s.speed) * Math.min(1, dt * 2.5);
+      if (Math.abs(s.speed) < 0.05 && target === 0) s.speed = 0;
+      s.offset = wrap(s.offset + s.speed * dt);
+    }
+    paint();
+    requestAnimationFrame(frame);
   }
-  paint();
-  requestAnimationFrame(frame);
+  function nudge(direction) {
+    const from = s.nudge ? s.nudge.to : s.offset;
+    s.nudge = { from, to: from + direction * step(), start: performance.now(), duration: reduceMotion.matches ? 1 : 650 };
+  }
+  prev?.addEventListener('click', () => nudge(-1));
+  next?.addEventListener('click', () => nudge(1));
+
+  let startX = 0;
+  let startOffset = 0;
+  let moved = false;
+  track.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    s.dragging = true; s.nudge = null; moved = false;
+    startX = event.clientX; startOffset = s.offset;
+  });
+  window.addEventListener('pointermove', event => {
+    if (!s.dragging) return;
+    const dx = event.clientX - startX;
+    if (Math.abs(dx) > 6 && !moved) { moved = true; track.setPointerCapture?.(event.pointerId); track.classList.add('is-dragging'); }
+    if (moved) s.offset = wrap(startOffset - dx);
+  });
+  const endDrag = () => { if (!s.dragging) return; s.dragging = false; track.classList.remove('is-dragging'); };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+  track.addEventListener('click', event => { if (moved) { event.stopPropagation(); event.preventDefault(); moved = false; } }, true);
+  track.addEventListener('wheel', event => {
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+    event.preventDefault(); s.nudge = null; s.offset = wrap(s.offset + event.deltaX);
+  }, { passive: false });
+
+  viewport.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') s.hovered = true; });
+  viewport.addEventListener('pointerleave', () => { s.hovered = false; });
+  track.addEventListener('focusin', event => {
+    const item = [...track.children].find(child => child.contains(event.target));
+    if (!item || !event.target.matches(':focus-visible')) return;   // mouse clicks do not pause
+    s.focused = true;
+    viewport.scrollLeft = 0;
+    const box = item.getBoundingClientRect();
+    const view = viewport.getBoundingClientRect();
+    if (box.left < view.left || box.right > view.right) {
+      s.nudge = null;
+      s.offset = wrap(s.offset + box.left - view.left - parseFloat(getComputedStyle(track).paddingLeft || '0'));
+    }
+  });
+  track.addEventListener('focusout', event => { if (!track.contains(event.relatedTarget)) s.focused = false; });
+  track.addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight') { event.preventDefault(); nudge(1); }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); nudge(-1); }
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => { s.visible = entries[0].isIntersecting; }, { threshold: 0.1 }).observe(viewport);
+  } else s.visible = true;
+  return {
+    start() { requestAnimationFrame(frame); },
+    // A dialog hands focus back to the item on close; that should not keep the strip paused.
+    release() { setTimeout(() => { s.focused = false; }, 0); },
+  };
 }
 
-function nudge(direction) {
-  const from = drift.nudge ? drift.nudge.to : drift.offset;
-  drift.nudge = { from, to: from + direction * step(), start: performance.now(), duration: reduceMotion.matches ? 1 : 650 };
-}
-document.querySelector('[data-slider-prev]')?.addEventListener('click', () => nudge(-1));
-document.querySelector('[data-slider-next]')?.addEventListener('click', () => nudge(1));
-
-// Drag / swipe with the pointer; a real drag must not open the lightbox.
-let dragStartX = 0;
-let dragStartOffset = 0;
-let dragMoved = false;
-projectsGrid?.addEventListener('pointerdown', event => {
-  if (event.button !== 0) return;
-  drift.dragging = true; drift.nudge = null; dragMoved = false;
-  dragStartX = event.clientX; dragStartOffset = drift.offset;
+const projectsDrift = createDrift({
+  track: projectsGrid,
+  viewport: slider,
+  count: results.length,
+  prev: document.querySelector('[data-slider-prev]'),
+  next: document.querySelector('[data-slider-next]'),
+  speed: () => (window.innerWidth < 641 ? 22 : 30),
+  isPaused: () => Boolean(lightbox?.open),
 });
-window.addEventListener('pointermove', event => {
-  if (!drift.dragging) return;
-  const dx = event.clientX - dragStartX;
-  if (Math.abs(dx) > 6 && !dragMoved) { dragMoved = true; projectsGrid.setPointerCapture?.(event.pointerId); projectsGrid.classList.add('is-dragging'); }
-  if (dragMoved) drift.offset = wrap(dragStartOffset - dx);
-});
-const endDrag = () => { if (!drift.dragging) return; drift.dragging = false; projectsGrid?.classList.remove('is-dragging'); };
-window.addEventListener('pointerup', endDrag);
-window.addEventListener('pointercancel', endDrag);
-projectsGrid?.addEventListener('click', event => { if (dragMoved) { event.stopPropagation(); event.preventDefault(); dragMoved = false; } }, true);
-projectsGrid?.addEventListener('wheel', event => {
-  if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-  event.preventDefault(); drift.nudge = null; drift.offset = wrap(drift.offset + event.deltaX);
-}, { passive: false });
-
-slider?.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') drift.hovered = true; });
-slider?.addEventListener('pointerleave', () => { drift.hovered = false; });
-// Keyboard: bring the focused photo into view and hold the strip still.
-projectsGrid?.addEventListener('focusin', event => {
-  const slideEl = event.target.closest('.project-slide');
-  if (!slideEl || !slideEl.matches(':focus-visible')) return;   // mouse clicks do not pause the strip
-  drift.focused = true;
-  if (slider) slider.scrollLeft = 0;
-  const box = slideEl.getBoundingClientRect();
-  const view = slider.getBoundingClientRect();
-  if (box.left < view.left || box.right > view.right) {
-    drift.nudge = null;
-    drift.offset = wrap(drift.offset + box.left - view.left - parseFloat(getComputedStyle(projectsGrid).paddingLeft || '0'));
-  }
-});
-projectsGrid?.addEventListener('focusout', event => { if (!projectsGrid.contains(event.relatedTarget)) drift.focused = false; });
-projectsGrid?.addEventListener('keydown', event => {
-  if (event.key === 'ArrowRight') { event.preventDefault(); nudge(1); }
-  if (event.key === 'ArrowLeft') { event.preventDefault(); nudge(-1); }
-});
-if (slider && 'IntersectionObserver' in window) {
-  new IntersectionObserver(entries => { drift.visible = entries[0].isIntersecting; }, { threshold: 0.1 }).observe(slider);
-} else drift.visible = true;
-function startDrift() { requestAnimationFrame(frame); }
+function startDrift() { projectsDrift.start(); }
 
 const lightbox = document.querySelector('[data-lightbox]');
 const lbBefore = lightbox?.querySelector('[data-lightbox-before]');
@@ -171,8 +176,7 @@ lightbox?.querySelector('[data-lightbox-next]')?.addEventListener('click', () =>
 lightbox?.querySelector('[data-lightbox-close]')?.addEventListener('click', () => lightbox.close());
 lightbox?.addEventListener('close', () => {
   document.body.classList.remove('lightbox-open');
-  // The dialog hands focus back to the photo; that should not keep the strip paused.
-  setTimeout(() => { drift.focused = false; }, 0);
+  projectsDrift.release();
 });
 lightbox?.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
 lightbox?.addEventListener('keydown', event => {
@@ -202,20 +206,27 @@ const paintingPhotos = [
   { src: 'assets/painting/09.jpg', title: 'Laundry room, finished', tag: 'After', alt: 'Finished laundry room with lavender walls, sink and washer and dryer' }
 ];
 const paintTrack = document.querySelector('[data-paint-track]');
-const paintStep = () => {
-  const card = paintTrack?.querySelector('li');
-  return card ? card.getBoundingClientRect().width + 14 : 0;
-};
-function scrollPaint(direction) {
-  if (!paintTrack) return;
-  const behavior = reduceMotion.matches ? 'auto' : 'smooth';
-  const atEnd = paintTrack.scrollLeft + paintTrack.clientWidth >= paintTrack.scrollWidth - 6;
-  if (direction > 0 && atEnd) paintTrack.scrollTo({ left: 0, behavior });
-  else if (direction < 0 && paintTrack.scrollLeft <= 4) paintTrack.scrollTo({ left: paintTrack.scrollWidth, behavior });
-  else paintTrack.scrollBy({ left: direction * paintStep(), behavior });
+// Second copy of the cards for the seamless loop; clones are hidden from assistive tech.
+if (paintTrack) {
+  [...paintTrack.children].forEach(item => {
+    const clone = item.cloneNode(true);
+    clone.setAttribute('aria-hidden', 'true');
+    clone.querySelectorAll('button').forEach(button => { button.tabIndex = -1; button.removeAttribute('aria-label'); });
+    clone.querySelectorAll('img').forEach(img => { img.alt = ''; img.loading = 'lazy'; });
+    paintTrack.appendChild(clone);
+  });
+  paintTrack.querySelectorAll('img').forEach(img => { img.draggable = false; });
 }
-document.querySelector('[data-paint-prev]')?.addEventListener('click', () => scrollPaint(-1));
-document.querySelector('[data-paint-next]')?.addEventListener('click', () => scrollPaint(1));
+const paintDrift = createDrift({
+  track: paintTrack,
+  viewport: document.querySelector('[data-paint-viewport]'),
+  count: paintingPhotos.length,
+  prev: document.querySelector('[data-paint-prev]'),
+  next: document.querySelector('[data-paint-next]'),
+  speed: () => (window.innerWidth < 641 ? 20 : 26),
+  isPaused: () => Boolean(document.querySelector('[data-photo-viewer]')?.open),
+});
+paintDrift.start();
 
 const viewer = document.querySelector('[data-photo-viewer]');
 const viewerImg = viewer?.querySelector('[data-viewer-img]');
@@ -247,6 +258,7 @@ viewer?.addEventListener('click', event => { if (event.target === viewer) viewer
 viewer?.addEventListener('close', () => {
   document.body.classList.remove('lightbox-open');
   paintTrack?.querySelectorAll('[data-paint]')[viewerIndex]?.focus({ preventScroll: true });
+  paintDrift.release();
 });
 viewer?.addEventListener('keydown', event => {
   if (event.key === 'ArrowRight') showPaint(viewerIndex + 1);
