@@ -14,7 +14,7 @@ const results = [
   { id: '14', title: 'Refrigerator' },
   { id: '06', title: 'Tub surround' }
 ];
-const photo = (id, side) => `assets/results/${id}-${side}.jpg?v=2`;
+const photo = (id, side) => `assets/results/${id}-${side}.jpg?v=3`;
 
 // Recent projects: endless, slowly drifting strip of "after" photos (real client work).
 // Each photo opens a before/after lightbox. The strip is drawn twice so it can loop seamlessly.
