@@ -1,3 +1,17 @@
+// Analytics events for Google Tag Manager (dataLayer). No personal data is sent.
+window.dataLayer = window.dataLayer || [];
+const track = (event, params = {}) => window.dataLayer.push({ event, ...params });
+document.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (!link) return;
+  const href = link.getAttribute('href') || '';
+  const where = link.closest('section, footer, header')?.id || link.closest('footer') && 'footer' || 'page';
+  if (href.startsWith('tel:')) track('contact_call_click', { link_location: where });
+  else if (href.startsWith('sms:')) track('contact_text_click', { link_location: where });
+  else if (href.includes('g.page/') && href.endsWith('/review')) track('review_link_click', { link_location: where });
+  else if (href.endsWith('#quote')) track('quote_cta_click', { link_location: where, link_text: link.textContent.trim().slice(0, 60) });
+});
+
 const results = [
   { id: '04', title: 'Living room' },
   { id: '03', title: 'Shower stall' },
@@ -412,6 +426,7 @@ form?.addEventListener('submit', async event => {
         : 'We could not send your request right now. Please try again, or call or text us below.';
       return;
     }
+    track('generate_lead', { service: String(payload.service || ''), form_id: 'quote_form' });
     form.reset();
     status.textContent = '';
     if (quoteSuccess) {
