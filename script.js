@@ -189,6 +189,76 @@ lightbox?.addEventListener('touchend', event => {
 renderProjects();
 startDrift();
 
+// Painting work: vertical photos in a scroll-snap row; each opens a single-photo viewer.
+const paintingPhotos = [
+  { src: 'assets/painting/01.jpg', title: 'House exterior', tag: 'Exterior', alt: 'House exterior with dark siding and freshly painted white trim' },
+  { src: 'assets/painting/02.jpg', title: 'Dining room', tag: 'Interior', alt: 'Long dining room with freshly painted light walls' },
+  { src: 'assets/painting/03.jpg', title: 'Accent wall', tag: 'Interior', alt: 'Room with a bright yellow painted accent wall' },
+  { src: 'assets/painting/04.jpg', title: 'Open commercial space', tag: 'Commercial', alt: 'Large open commercial space with freshly painted walls and columns' },
+  { src: 'assets/painting/05.jpg', title: 'Office hallway', tag: 'Commercial', alt: 'Long office hallway with freshly painted gray walls' },
+  { src: 'assets/painting/06.jpg', title: 'Laundry room, before', tag: 'Before', alt: 'Laundry room stripped to the studs before the work began' },
+  { src: 'assets/painting/07.jpg', title: 'Laundry room, in progress', tag: 'In progress', alt: 'Laundry room with new drywall, before painting' },
+  { src: 'assets/painting/08.jpg', title: 'Laundry room, after', tag: 'After', alt: 'Finished laundry room with lavender walls and white trim' },
+  { src: 'assets/painting/09.jpg', title: 'Laundry room, finished', tag: 'After', alt: 'Finished laundry room with lavender walls, sink and washer and dryer' }
+];
+const paintTrack = document.querySelector('[data-paint-track]');
+const paintStep = () => {
+  const card = paintTrack?.querySelector('li');
+  return card ? card.getBoundingClientRect().width + 14 : 0;
+};
+function scrollPaint(direction) {
+  if (!paintTrack) return;
+  const behavior = reduceMotion.matches ? 'auto' : 'smooth';
+  const atEnd = paintTrack.scrollLeft + paintTrack.clientWidth >= paintTrack.scrollWidth - 6;
+  if (direction > 0 && atEnd) paintTrack.scrollTo({ left: 0, behavior });
+  else if (direction < 0 && paintTrack.scrollLeft <= 4) paintTrack.scrollTo({ left: paintTrack.scrollWidth, behavior });
+  else paintTrack.scrollBy({ left: direction * paintStep(), behavior });
+}
+document.querySelector('[data-paint-prev]')?.addEventListener('click', () => scrollPaint(-1));
+document.querySelector('[data-paint-next]')?.addEventListener('click', () => scrollPaint(1));
+
+const viewer = document.querySelector('[data-photo-viewer]');
+const viewerImg = viewer?.querySelector('[data-viewer-img]');
+const viewerTitle = viewer?.querySelector('[data-viewer-title]');
+const viewerCount = viewer?.querySelector('[data-viewer-count]');
+const viewerTag = viewer?.querySelector('[data-viewer-tag]');
+let viewerIndex = 0;
+function showPaint(index) {
+  if (!viewer) return;
+  viewerIndex = (index + paintingPhotos.length) % paintingPhotos.length;
+  const item = paintingPhotos[viewerIndex];
+  viewerImg.src = item.src;
+  viewerImg.alt = item.alt;
+  viewerTitle.textContent = item.title;
+  viewerTag.textContent = item.tag;
+  viewerCount.textContent = `Painting photo ${viewerIndex + 1} of ${paintingPhotos.length}`;
+}
+paintTrack?.addEventListener('click', event => {
+  const card = event.target.closest('[data-paint]');
+  if (!card || !viewer || typeof viewer.showModal !== 'function') return;
+  showPaint(Number(card.dataset.paint));
+  viewer.showModal();
+  document.body.classList.add('lightbox-open');
+});
+viewer?.querySelector('[data-viewer-prev]')?.addEventListener('click', () => showPaint(viewerIndex - 1));
+viewer?.querySelector('[data-viewer-next]')?.addEventListener('click', () => showPaint(viewerIndex + 1));
+viewer?.querySelector('[data-viewer-close]')?.addEventListener('click', () => viewer.close());
+viewer?.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+viewer?.addEventListener('close', () => {
+  document.body.classList.remove('lightbox-open');
+  paintTrack?.querySelectorAll('[data-paint]')[viewerIndex]?.focus({ preventScroll: true });
+});
+viewer?.addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight') showPaint(viewerIndex + 1);
+  if (event.key === 'ArrowLeft') showPaint(viewerIndex - 1);
+});
+let viewerTouch = 0;
+viewer?.addEventListener('touchstart', event => { viewerTouch = event.changedTouches[0].screenX; }, { passive: true });
+viewer?.addEventListener('touchend', event => {
+  const delta = event.changedTouches[0].screenX - viewerTouch;
+  if (Math.abs(delta) > 45) showPaint(viewerIndex + (delta < 0 ? 1 : -1));
+}, { passive: true });
+
 // Service links can preselect the matching option in the quote form.
 const serviceSelect = document.querySelector('[data-service-select]');
 document.querySelectorAll('[data-service-pick]').forEach(link => link.addEventListener('click', () => {

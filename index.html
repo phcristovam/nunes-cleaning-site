@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=45" />
+  <link rel="stylesheet" href="styles.css?v=46" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -302,6 +302,23 @@
         <div class="painting-copy reveal"><p class="eyebrow">Painting</p><h2>A fresh coat.<br><em>A new feeling.</em></h2><p>For a residential or office painting project, tell the Nunes team about the surfaces, desired finish, and timeline. We'll discuss preparation, materials, and the exact work before getting started.</p><div class="painting-list"><div><span>01</span><strong>Space</strong><small>Tell us which rooms or surfaces need attention.</small></div><div><span>02</span><strong>Details</strong><small>Discuss preparation, products, and desired finish.</small></div><div><span>03</span><strong>Scope</strong><small>Agree on what the painting project will cover.</small></div></div><a class="button light-button" href="#quote" data-service-pick="Painting">Get a free quote <span>↗</span></a></div>
         <div class="painting-visual reveal delay-1"><img src="assets/painting-roller.jpg" alt="Paint roller applying a soft blue finish to a wall" loading="lazy" /></div>
       </div>
+      <div class="shell paint-work">
+        <div class="paint-work-head reveal">
+          <div><p class="eyebrow">Recent painting work</p><h3>Homes, offices and commercial spaces.</h3></div>
+          <div class="paint-work-controls"><button type="button" class="circle-button" data-paint-prev aria-label="Previous painting photos">←</button><button type="button" class="circle-button filled" data-paint-next aria-label="Next painting photos">→</button></div>
+        </div>
+        <ul class="paint-track" data-paint-track>
+            <li><button type="button" class="paint-card" data-paint="0" aria-label="House exterior: view larger"><img src="assets/painting/01.jpg" alt="House exterior with dark siding and freshly painted white trim" loading="lazy" width="900" height="1200"><span class="paint-card-tag">Exterior</span><span class="paint-card-title">House exterior</span></button></li>
+            <li><button type="button" class="paint-card" data-paint="1" aria-label="Dining room: view larger"><img src="assets/painting/02.jpg" alt="Long dining room with freshly painted light walls" loading="lazy" width="900" height="1200"><span class="paint-card-tag">Interior</span><span class="paint-card-title">Dining room</span></button></li>
+            <li><button type="button" class="paint-card" data-paint="2" aria-label="Accent wall: view larger"><img src="assets/painting/03.jpg" alt="Room with a bright yellow painted accent wall" loading="lazy" width="900" height="1200"><span class="paint-card-tag">Interior</span><span class="paint-card-title">Accent wall</span></button></li>
+            <li><button type="button" class="paint-card" data-paint="3" aria-label="Open commercial space: view larger"><img src="assets/painting/04.jpg" alt="Large open commercial space with freshly painted walls and columns" loading="lazy" width="900" height="1200"><span class="paint-card-tag">Commercial</span><span class="paint-card-title">Open commercial space</span></button></li>
+            <li><button type="button" class="paint-card" data-paint="4" aria-label="Office hallway: view larger"><img src="assets/painting/05.jpg" alt="Long office hallway with freshly painted gray walls" loading="lazy" width="900" height="1200"><span class="paint-card-tag">Commercial</span><span class="paint-card-title">Office hallway</span></button></li>
+            <li><button type="button" class="paint-card" data-paint="5" aria-label="Laundry room, before: view larger"><img src="assets/painting/06.jpg" alt="Laundry room stripped to the studs before the work began" loading="lazy" width="900" height="1200"><span class="paint-card-tag">Before</span><span class="paint-card-title">Laundry room, before</span></button></li>
+            <li><button type="button" class="paint-card" data-paint="6" aria-label="Laundry room, in progress: view larger"><img src="assets/painting/07.jpg" alt="Laundry room with new drywall, before painting" loading="lazy" width="900" height="1200"><span class="paint-card-tag">In progress</span><span class="paint-card-title">Laundry room, in progress</span></button></li>
+            <li><button type="button" class="paint-card" data-paint="7" aria-label="Laundry room, after: view larger"><img src="assets/painting/08.jpg" alt="Finished laundry room with lavender walls and white trim" loading="lazy" width="900" height="1200"><span class="paint-card-tag">After</span><span class="paint-card-title">Laundry room, after</span></button></li>
+            <li><button type="button" class="paint-card" data-paint="8" aria-label="Laundry room, finished: view larger"><img src="assets/painting/09.jpg" alt="Finished laundry room with lavender walls, sink and washer and dryer" loading="lazy" width="900" height="1200"><span class="paint-card-tag">After</span><span class="paint-card-title">Laundry room, finished</span></button></li>
+        </ul>
+      </div>
     </section>
 
     <section class="section projects-section" id="results">
@@ -381,9 +398,17 @@
     </div>
   </dialog>
 
+  <dialog class="photo-viewer" data-photo-viewer aria-label="Painting photo">
+    <div class="photo-viewer-inner">
+      <div class="lightbox-top"><div class="lightbox-caption"><strong data-viewer-title></strong><span data-viewer-count></span></div><button type="button" class="lightbox-close" data-viewer-close aria-label="Close">✕</button></div>
+      <figure class="photo-viewer-figure"><img data-viewer-img alt="" /><figcaption class="photo-label after-label" data-viewer-tag></figcaption></figure>
+      <div class="lightbox-nav"><button type="button" class="circle-button" data-viewer-prev aria-label="Previous photo">←</button><button type="button" class="circle-button filled" data-viewer-next aria-label="Next photo">→</button></div>
+    </div>
+  </dialog>
+
   <footer class="site-footer"><div class="shell footer-grid"><a class="brand footer-brand" href="#top" aria-label="Nunes Cleaning home"><img class="brand-logo" src="assets/logo-nunes-broom-sparkles.png" alt="Nunes Cleaning" width="640" height="360" loading="lazy" /></a><div class="footer-copy"><p>Thoughtful cleaning and painting for the places that matter.</p><address class="footer-nap"><strong>Nunes Cleaning</strong><span>Concord, NH, United States</span><a href="tel:+16034510603">(603) 451-0603</a></address></div><div class="footer-links"><a href="#quote">Get a free quote</a><a href="#services">Services</a><a href="#results">Recent projects</a><a href="#faq">FAQs</a></div></div><div class="shell footer-bottom"><span>© 2026 Nunes Cleaning and Painting LLC</span><span>Built with care in New Hampshire</span></div></footer>
   <script src="backend-config.js?v=3"></script>
-  <script src="script.js?v=19"></script>
+  <script src="script.js?v=20"></script>
   <script src="glass.js?v=16" defer></script>
 </body>
 </html>
